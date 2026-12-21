@@ -1,0 +1,11 @@
+# Netlify: serves the static frontend folder. No build step needed.
+[build]
+  publish = "frontend"
+  command = "echo 'Static site: nothing to build'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Permissions-Policy = "camera=(self), microphone=(self)"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
