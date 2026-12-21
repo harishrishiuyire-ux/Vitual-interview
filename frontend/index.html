@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2B1A0E" />
   <title>Virtual AI Teacher &amp; Mock Interviewer</title>
   <meta name="description" content="Practise spoken mock interviews with an AI teacher that reads your resume, listens, replies aloud and asks follow-up questions." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313203B'/><circle cx='50' cy='42' r='15' fill='white'/><path d='M24 82c5-14 15-20 26-20s21 6 26 20' fill='%230E6B58'/></svg>" />
@@ -41,7 +42,7 @@
     .teacher-tile[data-state="speaking"] .teacher-photo { animation: speak-nod 2.4s ease-in-out infinite; }
     .teacher-tile::after {
       content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(to bottom, rgba(13,21,38,0.55) 0%, rgba(13,21,38,0) 22%, rgba(13,21,38,0) 55%, rgba(13,21,38,0.78) 100%);
+      background: linear-gradient(to bottom, rgba(30,19,11,0.55) 0%, rgba(30,19,11,0) 22%, rgba(30,19,11,0) 55%, rgba(30,19,11,0.78) 100%);
       box-shadow: inset 0 0 0 0 transparent; transition: box-shadow 0.25s;
     }
     .teacher-tile[data-state="listening"]::after { box-shadow: inset 0 0 0 3px var(--listen); }
@@ -53,8 +54,8 @@
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .tile-top .status { padding: 6px 11px; border-radius: 999px; background: rgba(13,21,38,0.7); backdrop-filter: blur(6px); color: #fff; }
-    .tile-top .wave { height: 30px; padding: 0 10px; gap: 3px; border-radius: 999px; background: rgba(13,21,38,0.7); backdrop-filter: blur(6px); }
+    .tile-top .status { padding: 6px 11px; border-radius: 999px; background: rgba(30,19,11,0.7); backdrop-filter: blur(6px); color: #fff; }
+    .tile-top .wave { height: 30px; padding: 0 10px; gap: 3px; border-radius: 999px; background: rgba(30,19,11,0.7); backdrop-filter: blur(6px); }
     .tile-top .wave span { width: 3px; }
     .teacher-caption {
       position: absolute; left: 16px; right: 16px; bottom: 52px; z-index: 2; margin: 0;
@@ -84,7 +85,7 @@
   <!-- ================= Top bar ================= -->
   <header class="topbar" id="topbar" hidden>
     <div class="logo">
-      <svg viewBox="0 0 32 32" class="logo-mark" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13203B"/><circle cx="16" cy="13.5" r="5" fill="#fff"/><path d="M7.5 26c1.6-4.6 5-6.6 8.5-6.6s6.9 2 8.5 6.6" fill="#0E6B58"/></svg>
+      <img src="assets/logo.png" class="logo-mark" alt="" />
       <span>Virtual AI Teacher</span>
     </div>
     <div class="user-chip">
@@ -100,7 +101,7 @@
       <div class="login">
         <div class="login-copy">
           <div class="logo">
-            <svg viewBox="0 0 32 32" class="logo-mark" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13203B"/><circle cx="16" cy="13.5" r="5" fill="#fff"/><path d="M7.5 26c1.6-4.6 5-6.6 8.5-6.6s6.9 2 8.5 6.6" fill="#0E6B58"/></svg>
+            <img src="assets/logo.png" class="logo-mark" alt="" />
             <span>Virtual AI Teacher</span>
           </div>
           <h1>Practise the interview before the interview.</h1>
@@ -216,16 +217,16 @@
               <div class="ring ring2"></div>
               <svg viewBox="0 0 120 120" class="avatar" role="img" aria-label="Aria, your AI teacher">
                 <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
-                <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#0E6B58" />
-                <path d="M48 86l12 14 12-14" fill="#F4F6F9" />
+                <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#7A4A1E" />
+                <path d="M48 86l12 14 12-14" fill="#F6F4F1" />
                 <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
                 <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
                 <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
                 <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
-                <circle cx="51" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
-                <circle cx="69" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
-                <path d="M58 56h4" stroke="#13203B" stroke-width="2" />
-                <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#13203B" /><circle cx="69" cy="56" r="2.4" fill="#13203B" /></g>
+                <circle cx="51" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
+                <circle cx="69" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
+                <path d="M58 56h4" stroke="#2B1A0E" stroke-width="2" />
+                <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#2B1A0E" /><circle cx="69" cy="56" r="2.4" fill="#2B1A0E" /></g>
                 <ellipse class="mouth" cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
               </svg>
             </div>
@@ -309,20 +310,20 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#22345a" /><stop offset="1" stop-color="#13203B" />
+        <stop offset="0" stop-color="#4A2E1A" /><stop offset="1" stop-color="#2B1A0E" />
       </linearGradient>
       <symbol id="teacher-face" viewBox="0 0 120 120">
         <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
-        <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#0E6B58" />
-        <path d="M48 86l12 14 12-14" fill="#F4F6F9" />
+        <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#7A4A1E" />
+        <path d="M48 86l12 14 12-14" fill="#F6F4F1" />
         <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
         <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
         <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
         <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
-        <circle cx="51" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
-        <circle cx="69" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
-        <path d="M58 56h4" stroke="#13203B" stroke-width="2" />
-        <circle cx="51" cy="56" r="2.4" fill="#13203B" /><circle cx="69" cy="56" r="2.4" fill="#13203B" />
+        <circle cx="51" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
+        <circle cx="69" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
+        <path d="M58 56h4" stroke="#2B1A0E" stroke-width="2" />
+        <circle cx="51" cy="56" r="2.4" fill="#2B1A0E" /><circle cx="69" cy="56" r="2.4" fill="#2B1A0E" />
         <ellipse cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
       </symbol>
     </defs>
