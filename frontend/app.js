@@ -5,7 +5,7 @@
 /* ===================== CONFIG: EDIT THESE TWO VALUES ===================== */
 const CONFIG = {
   // 1) OAuth 2.0 Client ID from Google Cloud Console (APIs & Services -> Credentials / Google Auth Platform -> Clients).
-  GOOGLE_CLIENT_ID: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+  GOOGLE_CLIENT_ID: '329587248816-7cn960tle6q14061k6osu1ddv4mf9sn0.apps.googleusercontent.com',
 
   // 2) Your backend URL. Local dev uses localhost:3000 automatically; replace the Render URL after deploying.
   API_BASE_URL: ['localhost', '127.0.0.1'].includes(location.hostname)
