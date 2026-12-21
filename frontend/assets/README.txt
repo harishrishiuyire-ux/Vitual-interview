@@ -1,2 +1,1 @@
-Put the teacher portrait here as teacher.jpg (portrait orientation, at least 900x1100, face in the upper third).
-Use only a photo you own or have a licence for. If this file is missing, the app shows the illustrated avatar instead.
+Brand assets: logo.png (header) and logo-square.png (favicon). Aria is drawn in SVG inside index.html.

@@ -31,25 +31,29 @@
     .rec-dot { animation: rec 1.6s ease-in-out infinite; }
     @keyframes rec { 50% { opacity: 0.35; } }
 
-    /* Realistic teacher: a photo framed like a video-call participant */
-    .teacher-tile { isolation: isolate; }
-    .teacher-photo {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: 50% 28%;
-      z-index: -1; transform-origin: 50% 35%;
-      animation: breathe 7s ease-in-out infinite;
-    }
-    .teacher-tile[data-state="speaking"] .teacher-photo { animation: speak-nod 2.4s ease-in-out infinite; }
+    /* Aria: an original SVG illustration that breathes, blinks, listens and talks */
+    .teacher-tile { isolation: isolate; background: #D8CFC4; }
+    .teacher-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+    .teacher-art .t-body, .teacher-art .t-head { transform-box: view-box; }
+    .teacher-art .t-body { transform-origin: 200px 500px; animation: breathe 5.5s ease-in-out infinite; }
+    .teacher-art .t-head { transform-origin: 200px 300px; animation: breathe 5.5s ease-in-out infinite; transition: rotate 0.6s ease; }
+    .teacher-art .t-eyes { transform-box: view-box; transform-origin: 200px 196px; animation: blink 4.8s infinite; }
+    .teacher-art .t-mouth-open, .teacher-art .t-lower { transform-box: view-box; transform-origin: 200px 256px; }
+    .teacher-art .t-mouth-open { transform: scaleY(0.12); }
+    .teacher-tile[data-state="listening"] .t-head { rotate: -2.2deg; }
+    .teacher-tile[data-state="thinking"] .t-head { rotate: 1.6deg; }
+    .teacher-tile[data-state="speaking"] .t-head { animation: speak-nod 2.2s ease-in-out infinite; }
+    .teacher-tile[data-state="speaking"] .t-mouth-open { animation: talk 0.19s ease-in-out infinite alternate; }
+    .teacher-tile[data-state="speaking"] .t-lower { animation: jaw 0.19s ease-in-out infinite alternate; }
     .teacher-tile::after {
       content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(to bottom, rgba(30,19,11,0.55) 0%, rgba(30,19,11,0) 22%, rgba(30,19,11,0) 55%, rgba(30,19,11,0.78) 100%);
+      background: linear-gradient(to bottom, rgba(30,19,11,0.35) 0%, rgba(30,19,11,0) 18%, rgba(30,19,11,0) 58%, rgba(30,19,11,0.8) 100%);
       box-shadow: inset 0 0 0 0 transparent; transition: box-shadow 0.25s;
     }
     .teacher-tile[data-state="listening"]::after { box-shadow: inset 0 0 0 3px var(--listen); }
     .teacher-tile[data-state="speaking"]::after  { box-shadow: inset 0 0 0 3px #ffffff; }
-    .teacher-tile[data-state="thinking"]::after  { box-shadow: inset 0 0 0 3px #e6b35a; }
+    .teacher-tile[data-state="thinking"]::after  { box-shadow: inset 0 0 0 3px #A08F80; }
 
-    .teacher-fallback { position: absolute; inset: 0; display: grid; place-items: center; z-index: -1; }
     .tile-top {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -64,8 +68,11 @@
     }
     .teacher-tile .name-tag { z-index: 2; }
 
-    @keyframes breathe   { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018) translateY(-0.4%); } }
-    @keyframes speak-nod { 0%, 100% { transform: scale(1.012); } 25% { transform: scale(1.02) translateY(-0.6%) rotate(-0.3deg); } 60% { transform: scale(1.015) translateY(0.3%) rotate(0.25deg); } }
+    @keyframes breathe   { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.006); } }
+    @keyframes speak-nod { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-2px) rotate(-1.2deg); } 65% { transform: translateY(1px) rotate(0.9deg); } }
+    @keyframes blink     { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+    @keyframes talk      { from { transform: scaleY(0.15); } to { transform: scaleY(1); } }
+    @keyframes jaw       { from { transform: translateY(0); } to { transform: translateY(4px); } }
 
     @media (max-width: 640px) {
       .room-bar { flex-wrap: wrap; }
@@ -119,9 +126,105 @@
           <div class="preview-tile">
             <div class="preview-avatar">
               <span class="preview-ring"></span>
-              <span style="position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;">
-                <img src="assets/teacher.jpg" alt="" style="width:100%;height:100%;object-fit:cover;transform:scale(1.9);transform-origin:47% 20%;" />
-              </span>
+              <span style="position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#EAE5DE;"><svg class="preview-art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block;transform:scale(1.55);transform-origin:50% 40%;" role="img" aria-label="Aria, your interviewer">
+  <defs>
+    <linearGradient id="l-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAE5DE"/><stop offset="1" stop-color="#D8CFC4"/></linearGradient>
+    <linearGradient id="l-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D49A70"/><stop offset="1" stop-color="#B9784F"/></linearGradient>
+    <linearGradient id="l-neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9F6342"/><stop offset="0.45" stop-color="#BE7F57"/></linearGradient>
+    <linearGradient id="l-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1B15"/><stop offset="1" stop-color="#140C09"/></linearGradient>
+    <linearGradient id="l-blazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A44"/><stop offset="1" stop-color="#1E1E25"/></linearGradient>
+    <linearGradient id="l-desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5435"/><stop offset="1" stop-color="#4E331F"/></linearGradient>
+    <radialGradient id="l-light" cx="0.78" cy="0.22" r="0.6"><stop offset="0" stop-color="#FFF8EC" stop-opacity="0.85"/><stop offset="1" stop-color="#FFF8EC" stop-opacity="0"/></radialGradient>
+    <filter id="l-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <filter id="l-soft"><feGaussianBlur stdDeviation="1.4"/></filter>
+  </defs>
+
+  <!-- Office background, softly out of focus -->
+  <rect width="400" height="500" fill="url(#l-wall)"/>
+  <g filter="url(#l-blur)">
+    <rect x="268" y="34" width="120" height="236" rx="4" fill="#F7F4EF"/>
+    <rect x="326" y="34" width="5" height="236" fill="#D6CCC0"/>
+    <rect x="268" y="148" width="120" height="5" fill="#D6CCC0"/>
+    <rect x="18" y="60" width="96" height="150" rx="3" fill="#C9BBAA"/>
+    <rect x="26" y="74" width="10" height="44" fill="#7A4A1E"/><rect x="40" y="70" width="8" height="48" fill="#2B1A0E"/>
+    <rect x="52" y="78" width="12" height="40" fill="#A97C50"/><rect x="68" y="72" width="9" height="46" fill="#5C4636"/>
+    <rect x="26" y="132" width="14" height="40" fill="#8C6A4B"/><rect x="44" y="128" width="9" height="44" fill="#3E2A1D"/>
+    <rect x="57" y="136" width="12" height="36" fill="#B58A5E"/>
+    <path d="M32 300 C24 250 40 220 52 214 C50 246 58 270 56 300Z" fill="#5E7A5A"/>
+    <path d="M56 300 C58 252 80 228 96 226 C86 252 76 276 70 300Z" fill="#6E8C66"/>
+    <path d="M44 300 C30 268 12 256 4 254 C14 270 24 288 30 300Z" fill="#4F6A4C"/>
+  </g>
+  <rect width="400" height="500" fill="url(#l-light)"/>
+
+  <g class="t-body">
+    <!-- hair behind shoulders -->
+    <path d="M200 80 C258 80 294 122 293 188 C294 240 284 292 298 336 C272 350 244 342 234 322 L234 236 L166 236 L166 322 C156 342 128 350 102 336 C116 292 106 240 107 188 C108 122 142 80 200 80Z" fill="url(#l-hair)"/>
+    <!-- neck -->
+    <path d="M178 266 L177 318 C190 330 210 330 223 318 L222 266Z" fill="url(#l-neck)"/>
+    <path d="M178 268 C190 296 210 296 222 268 L222 290 C210 302 190 302 178 290Z" fill="#7E4A2F" opacity="0.35"/>
+    <!-- blazer, blouse, lapels -->
+    <path d="M62 500 C64 410 98 360 160 338 L200 372 L240 338 C302 360 336 410 338 500Z" fill="url(#l-blazer)"/>
+    <path d="M160 338 L200 402 L240 338 C226 327 214 321 200 321 C186 321 174 327 160 338Z" fill="#EEE7DB"/>
+    <path d="M178 330 C186 340 194 346 200 348 C206 346 214 340 222 330" fill="none" stroke="#D9CFC0" stroke-width="2"/>
+    <path d="M160 338 L200 404 L184 446 L146 350Z" fill="#26262D"/>
+    <path d="M240 338 L200 404 L216 446 L254 350Z" fill="#2E2E36"/>
+    <path d="M146 350 L184 446" stroke="#4A4A55" stroke-width="1.2" opacity="0.6"/>
+    <path d="M254 350 L216 446" stroke="#4A4A55" stroke-width="1.2" opacity="0.6"/>
+    <circle cx="200" cy="470" r="3.2" fill="#C9A46A"/>
+    <!-- strands over shoulders -->
+    <path d="M150 300 C140 326 128 344 112 352 C128 352 146 340 158 318Z" fill="#1A110D"/>
+    <path d="M250 300 C260 326 272 344 288 352 C272 352 254 340 242 318Z" fill="#1A110D"/>
+  </g>
+
+  <g class="t-head">
+    <!-- ears + earrings -->
+    <ellipse cx="135" cy="208" rx="10" ry="18" fill="#B9784F"/>
+    <ellipse cx="265" cy="208" rx="10" ry="18" fill="#B27149"/>
+    <circle cx="135" cy="230" r="3.4" fill="#D8B26A"/><circle cx="265" cy="230" r="3.4" fill="#D8B26A"/>
+    <!-- face -->
+    <path d="M200 116 C243 116 266 150 266 196 C266 238 248 270 224 284 C214 290 206 292 200 292 C194 292 186 290 176 284 C152 270 134 238 134 196 C134 150 157 116 200 116Z" fill="url(#l-skin)"/>
+    <path d="M252 214 C250 250 236 274 214 288 C236 280 260 252 264 210Z" fill="#8E5536" opacity="0.18"/>
+    <path d="M148 214 C150 250 164 274 186 288 C164 280 140 252 136 210Z" fill="#8E5536" opacity="0.12"/>
+    <ellipse cx="164" cy="232" rx="15" ry="8" fill="#E2897A" opacity="0.2" filter="url(#l-soft)"/>
+    <ellipse cx="236" cy="232" rx="15" ry="8" fill="#E2897A" opacity="0.2" filter="url(#l-soft)"/>
+    <!-- brows -->
+    <path d="M158 178 C168 169 183 169 192 175" fill="none" stroke="#24160F" stroke-width="4" stroke-linecap="round"/>
+    <path d="M208 175 C217 169 232 169 242 178" fill="none" stroke="#24160F" stroke-width="4" stroke-linecap="round"/>
+    <!-- eyes (blink as one group) -->
+    <g class="t-eyes">
+      <path d="M160 197 C168 188 184 188 192 196 C184 203 168 203 160 197Z" fill="#F2EAE3"/>
+      <circle cx="176.5" cy="195.5" r="5.8" fill="#3B2418"/><circle cx="176.5" cy="195.5" r="2.6" fill="#0F0805"/><circle cx="178.6" cy="193.6" r="1.4" fill="#fff"/>
+      <path d="M158 197 C167 186 185 186 194 195" fill="none" stroke="#1A0F0A" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M240 197 C232 188 216 188 208 196 C216 203 232 203 240 197Z" fill="#F2EAE3"/>
+      <circle cx="223.5" cy="195.5" r="5.8" fill="#3B2418"/><circle cx="223.5" cy="195.5" r="2.6" fill="#0F0805"/><circle cx="225.6" cy="193.6" r="1.4" fill="#fff"/>
+      <path d="M242 197 C233 186 215 186 206 195" fill="none" stroke="#1A0F0A" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <path d="M161 189 C169 182 183 182 191 188" fill="none" stroke="#8A5236" stroke-width="1.3" opacity="0.55"/>
+    <path d="M239 189 C231 182 217 182 209 188" fill="none" stroke="#8A5236" stroke-width="1.3" opacity="0.55"/>
+    <path d="M163 200 C170 204 182 204 189 199" fill="none" stroke="#8A5236" stroke-width="1" opacity="0.45"/>
+    <path d="M237 200 C230 204 218 204 211 199" fill="none" stroke="#8A5236" stroke-width="1" opacity="0.45"/>
+    <circle cx="200" cy="166" r="2.7" fill="#8E1B2B"/>
+    <!-- nose -->
+    <path d="M201 202 C200 216 196 228 193 234 C197 239 204 239 208 235" fill="none" stroke="#94593A" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    <!-- mouth: lips + opening that animates while speaking -->
+    <g class="t-mouth">
+      <ellipse class="t-mouth-open" cx="200" cy="258" rx="12" ry="6" fill="#5A1E26"/>
+      <path d="M181 255 C189 249 196 250 200 252.5 C204 250 211 249 219 255 C210 257.5 190 257.5 181 255Z" fill="#A24C57"/>
+      <path class="t-lower" d="M183 257 C191 265 209 265 217 257 C208 259.5 192 259.5 183 257Z" fill="#B35C67"/>
+    </g>
+    <!-- hair front with centre parting -->
+    <path d="M135 204 C124 130 160 88 200 88 C240 88 276 130 265 204 C257 172 240 146 214 133 C207 129 203 125 200 119 C197 125 193 129 186 133 C160 146 143 172 135 204Z" fill="url(#l-hair)"/>
+    <path d="M200 90 C196 104 194 114 196 122" fill="none" stroke="#3A271E" stroke-width="1.4" opacity="0.7"/>
+    <path d="M176 98 C160 108 148 126 142 150" fill="none" stroke="#5A3E30" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    <path d="M224 98 C240 108 252 126 258 150" fill="none" stroke="#5A3E30" stroke-width="2.4" stroke-linecap="round" opacity="0.3"/>
+  </g>
+
+  <!-- desk + laptop, in front of everything -->
+  <rect x="0" y="456" width="400" height="44" fill="url(#l-desk)"/>
+  <rect x="0" y="456" width="400" height="3" fill="#9A7050" opacity="0.7"/>
+  <path d="M258 456 L284 390 L392 390 L400 410 L400 456Z" fill="#B9BCC2"/>
+  <path d="M262 456 L286 396 L388 396 L398 418 L398 456Z" fill="#A6A9B0"/>
+</svg></span>
             </div>
             <p class="preview-name">Aria, your interviewer</p>
           </div>
@@ -210,29 +313,105 @@
 
       <div class="stage">
         <div class="tile teacher-tile" id="teacher-panel" data-state="idle">
-          <img id="teacher-photo" class="teacher-photo" src="assets/teacher.jpg" alt="Aria, your interviewer"
-               onerror="this.remove(); document.getElementById('teacher-fallback').hidden = false;" />
+          <svg class="teacher-art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aria, your interviewer">
+  <defs>
+    <linearGradient id="r-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAE5DE"/><stop offset="1" stop-color="#D8CFC4"/></linearGradient>
+    <linearGradient id="r-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D49A70"/><stop offset="1" stop-color="#B9784F"/></linearGradient>
+    <linearGradient id="r-neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9F6342"/><stop offset="0.45" stop-color="#BE7F57"/></linearGradient>
+    <linearGradient id="r-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1B15"/><stop offset="1" stop-color="#140C09"/></linearGradient>
+    <linearGradient id="r-blazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A44"/><stop offset="1" stop-color="#1E1E25"/></linearGradient>
+    <linearGradient id="r-desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5435"/><stop offset="1" stop-color="#4E331F"/></linearGradient>
+    <radialGradient id="r-light" cx="0.78" cy="0.22" r="0.6"><stop offset="0" stop-color="#FFF8EC" stop-opacity="0.85"/><stop offset="1" stop-color="#FFF8EC" stop-opacity="0"/></radialGradient>
+    <filter id="r-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <filter id="r-soft"><feGaussianBlur stdDeviation="1.4"/></filter>
+  </defs>
 
-          <div class="teacher-fallback" id="teacher-fallback" hidden>
-            <div class="avatar-wrap">
-              <div class="ring"></div>
-              <div class="ring ring2"></div>
-              <svg viewBox="0 0 120 120" class="avatar" role="img" aria-label="Aria, your AI teacher">
-                <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
-                <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#7A4A1E" />
-                <path d="M48 86l12 14 12-14" fill="#F6F4F1" />
-                <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
-                <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
-                <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
-                <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
-                <circle cx="51" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
-                <circle cx="69" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
-                <path d="M58 56h4" stroke="#2B1A0E" stroke-width="2" />
-                <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#2B1A0E" /><circle cx="69" cy="56" r="2.4" fill="#2B1A0E" /></g>
-                <ellipse class="mouth" cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
-              </svg>
-            </div>
-          </div>
+  <!-- Office background, softly out of focus -->
+  <rect width="400" height="500" fill="url(#r-wall)"/>
+  <g filter="url(#r-blur)">
+    <rect x="268" y="34" width="120" height="236" rx="4" fill="#F7F4EF"/>
+    <rect x="326" y="34" width="5" height="236" fill="#D6CCC0"/>
+    <rect x="268" y="148" width="120" height="5" fill="#D6CCC0"/>
+    <rect x="18" y="60" width="96" height="150" rx="3" fill="#C9BBAA"/>
+    <rect x="26" y="74" width="10" height="44" fill="#7A4A1E"/><rect x="40" y="70" width="8" height="48" fill="#2B1A0E"/>
+    <rect x="52" y="78" width="12" height="40" fill="#A97C50"/><rect x="68" y="72" width="9" height="46" fill="#5C4636"/>
+    <rect x="26" y="132" width="14" height="40" fill="#8C6A4B"/><rect x="44" y="128" width="9" height="44" fill="#3E2A1D"/>
+    <rect x="57" y="136" width="12" height="36" fill="#B58A5E"/>
+    <path d="M32 300 C24 250 40 220 52 214 C50 246 58 270 56 300Z" fill="#5E7A5A"/>
+    <path d="M56 300 C58 252 80 228 96 226 C86 252 76 276 70 300Z" fill="#6E8C66"/>
+    <path d="M44 300 C30 268 12 256 4 254 C14 270 24 288 30 300Z" fill="#4F6A4C"/>
+  </g>
+  <rect width="400" height="500" fill="url(#r-light)"/>
+
+  <g class="t-body">
+    <!-- hair behind shoulders -->
+    <path d="M200 80 C258 80 294 122 293 188 C294 240 284 292 298 336 C272 350 244 342 234 322 L234 236 L166 236 L166 322 C156 342 128 350 102 336 C116 292 106 240 107 188 C108 122 142 80 200 80Z" fill="url(#r-hair)"/>
+    <!-- neck -->
+    <path d="M178 266 L177 318 C190 330 210 330 223 318 L222 266Z" fill="url(#r-neck)"/>
+    <path d="M178 268 C190 296 210 296 222 268 L222 290 C210 302 190 302 178 290Z" fill="#7E4A2F" opacity="0.35"/>
+    <!-- blazer, blouse, lapels -->
+    <path d="M62 500 C64 410 98 360 160 338 L200 372 L240 338 C302 360 336 410 338 500Z" fill="url(#r-blazer)"/>
+    <path d="M160 338 L200 402 L240 338 C226 327 214 321 200 321 C186 321 174 327 160 338Z" fill="#EEE7DB"/>
+    <path d="M178 330 C186 340 194 346 200 348 C206 346 214 340 222 330" fill="none" stroke="#D9CFC0" stroke-width="2"/>
+    <path d="M160 338 L200 404 L184 446 L146 350Z" fill="#26262D"/>
+    <path d="M240 338 L200 404 L216 446 L254 350Z" fill="#2E2E36"/>
+    <path d="M146 350 L184 446" stroke="#4A4A55" stroke-width="1.2" opacity="0.6"/>
+    <path d="M254 350 L216 446" stroke="#4A4A55" stroke-width="1.2" opacity="0.6"/>
+    <circle cx="200" cy="470" r="3.2" fill="#C9A46A"/>
+    <!-- strands over shoulders -->
+    <path d="M150 300 C140 326 128 344 112 352 C128 352 146 340 158 318Z" fill="#1A110D"/>
+    <path d="M250 300 C260 326 272 344 288 352 C272 352 254 340 242 318Z" fill="#1A110D"/>
+  </g>
+
+  <g class="t-head">
+    <!-- ears + earrings -->
+    <ellipse cx="135" cy="208" rx="10" ry="18" fill="#B9784F"/>
+    <ellipse cx="265" cy="208" rx="10" ry="18" fill="#B27149"/>
+    <circle cx="135" cy="230" r="3.4" fill="#D8B26A"/><circle cx="265" cy="230" r="3.4" fill="#D8B26A"/>
+    <!-- face -->
+    <path d="M200 116 C243 116 266 150 266 196 C266 238 248 270 224 284 C214 290 206 292 200 292 C194 292 186 290 176 284 C152 270 134 238 134 196 C134 150 157 116 200 116Z" fill="url(#r-skin)"/>
+    <path d="M252 214 C250 250 236 274 214 288 C236 280 260 252 264 210Z" fill="#8E5536" opacity="0.18"/>
+    <path d="M148 214 C150 250 164 274 186 288 C164 280 140 252 136 210Z" fill="#8E5536" opacity="0.12"/>
+    <ellipse cx="164" cy="232" rx="15" ry="8" fill="#E2897A" opacity="0.2" filter="url(#r-soft)"/>
+    <ellipse cx="236" cy="232" rx="15" ry="8" fill="#E2897A" opacity="0.2" filter="url(#r-soft)"/>
+    <!-- brows -->
+    <path d="M158 178 C168 169 183 169 192 175" fill="none" stroke="#24160F" stroke-width="4" stroke-linecap="round"/>
+    <path d="M208 175 C217 169 232 169 242 178" fill="none" stroke="#24160F" stroke-width="4" stroke-linecap="round"/>
+    <!-- eyes (blink as one group) -->
+    <g class="t-eyes">
+      <path d="M160 197 C168 188 184 188 192 196 C184 203 168 203 160 197Z" fill="#F2EAE3"/>
+      <circle cx="176.5" cy="195.5" r="5.8" fill="#3B2418"/><circle cx="176.5" cy="195.5" r="2.6" fill="#0F0805"/><circle cx="178.6" cy="193.6" r="1.4" fill="#fff"/>
+      <path d="M158 197 C167 186 185 186 194 195" fill="none" stroke="#1A0F0A" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M240 197 C232 188 216 188 208 196 C216 203 232 203 240 197Z" fill="#F2EAE3"/>
+      <circle cx="223.5" cy="195.5" r="5.8" fill="#3B2418"/><circle cx="223.5" cy="195.5" r="2.6" fill="#0F0805"/><circle cx="225.6" cy="193.6" r="1.4" fill="#fff"/>
+      <path d="M242 197 C233 186 215 186 206 195" fill="none" stroke="#1A0F0A" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <path d="M161 189 C169 182 183 182 191 188" fill="none" stroke="#8A5236" stroke-width="1.3" opacity="0.55"/>
+    <path d="M239 189 C231 182 217 182 209 188" fill="none" stroke="#8A5236" stroke-width="1.3" opacity="0.55"/>
+    <path d="M163 200 C170 204 182 204 189 199" fill="none" stroke="#8A5236" stroke-width="1" opacity="0.45"/>
+    <path d="M237 200 C230 204 218 204 211 199" fill="none" stroke="#8A5236" stroke-width="1" opacity="0.45"/>
+    <circle cx="200" cy="166" r="2.7" fill="#8E1B2B"/>
+    <!-- nose -->
+    <path d="M201 202 C200 216 196 228 193 234 C197 239 204 239 208 235" fill="none" stroke="#94593A" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    <!-- mouth: lips + opening that animates while speaking -->
+    <g class="t-mouth">
+      <ellipse class="t-mouth-open" cx="200" cy="258" rx="12" ry="6" fill="#5A1E26"/>
+      <path d="M181 255 C189 249 196 250 200 252.5 C204 250 211 249 219 255 C210 257.5 190 257.5 181 255Z" fill="#A24C57"/>
+      <path class="t-lower" d="M183 257 C191 265 209 265 217 257 C208 259.5 192 259.5 183 257Z" fill="#B35C67"/>
+    </g>
+    <!-- hair front with centre parting -->
+    <path d="M135 204 C124 130 160 88 200 88 C240 88 276 130 265 204 C257 172 240 146 214 133 C207 129 203 125 200 119 C197 125 193 129 186 133 C160 146 143 172 135 204Z" fill="url(#r-hair)"/>
+    <path d="M200 90 C196 104 194 114 196 122" fill="none" stroke="#3A271E" stroke-width="1.4" opacity="0.7"/>
+    <path d="M176 98 C160 108 148 126 142 150" fill="none" stroke="#5A3E30" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    <path d="M224 98 C240 108 252 126 258 150" fill="none" stroke="#5A3E30" stroke-width="2.4" stroke-linecap="round" opacity="0.3"/>
+  </g>
+
+  <!-- desk + laptop, in front of everything -->
+  <rect x="0" y="456" width="400" height="44" fill="url(#r-desk)"/>
+  <rect x="0" y="456" width="400" height="3" fill="#9A7050" opacity="0.7"/>
+  <path d="M258 456 L284 390 L392 390 L400 410 L400 456Z" fill="#B9BCC2"/>
+  <path d="M262 456 L286 396 L388 396 L398 418 L398 456Z" fill="#A6A9B0"/>
+</svg>
 
           <div class="tile-top">
             <p class="status" aria-live="polite"><span class="dot"></span><span id="teacher-status">Getting ready…</span></p>
@@ -308,27 +487,5 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <!-- Reusable avatar drawing -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#4A2E1A" /><stop offset="1" stop-color="#2B1A0E" />
-      </linearGradient>
-      <symbol id="teacher-face" viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
-        <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#7A4A1E" />
-        <path d="M48 86l12 14 12-14" fill="#F6F4F1" />
-        <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
-        <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
-        <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
-        <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
-        <circle cx="51" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
-        <circle cx="69" cy="56" r="7" fill="none" stroke="#2B1A0E" stroke-width="2" />
-        <path d="M58 56h4" stroke="#2B1A0E" stroke-width="2" />
-        <circle cx="51" cy="56" r="2.4" fill="#2B1A0E" /><circle cx="69" cy="56" r="2.4" fill="#2B1A0E" />
-        <ellipse cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
-      </symbol>
-    </defs>
-  </svg>
 </body>
 </html>
