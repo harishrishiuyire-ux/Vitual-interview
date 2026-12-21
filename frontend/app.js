@@ -164,6 +164,7 @@ function signIn(token) {
   if (state.user.picture) $('user-avatar').src = state.user.picture;
   $('user-avatar').hidden = !state.user.picture;
   showScreen('dashboard');
+  renderDashboard();
 }
 
 function restoreSession() {
@@ -269,6 +270,7 @@ function setResume(name, text) {
   $('rs-preview').textContent = text.slice(0, 4000) + (text.length > 4000 ? '\n…' : '');
   $('rs-preview-wrap').hidden = false;
   $('start-btn').disabled = false;
+  $('start-hint').textContent = 'Allow camera and microphone access when your browser asks.';
 }
 
 function resetResume() {
@@ -278,6 +280,7 @@ function resetResume() {
   $('rs-preview-wrap').hidden = true;
   $('start-btn').disabled = true;
   $('resume-input').value = '';
+  $('start-hint').textContent = 'Upload your resume to start.';
 }
 
 async function handleFile(file) {
@@ -536,12 +539,15 @@ async function endInterview() {
   cleanupMedia();
   stopTimer();
   setTeacherState('idle');
+  state.endedAt = Date.now();
 
+  state.viewing = null;
+  $('report').innerHTML = '';
   $('feedback-modal').hidden = false;
   const box = $('feedback-text');
   if (!state.history.some((m) => m.role === 'user')) {
     box.classList.remove('loading');
-    box.textContent = 'You ended the interview before answering any questions. Start again whenever you\'re ready.';
+    box.textContent = 'You ended the interview before answering any questions, so there is nothing to mark yet. Start again whenever you\'re ready.';
     return;
   }
   fetchFeedback();
@@ -552,32 +558,182 @@ async function fetchFeedback() {
   box.textContent = '';
   box.classList.add('loading');
   try {
-    const { reply } = await apiPost('/api/interview', {
+    const data = await apiPost('/api/interview', {
       resume: state.resumeText,
       targetRole: state.targetRole,
       history: state.history,
       mode: 'feedback',
     });
     box.classList.remove('loading');
-    box.textContent = reply;
+    if (data.report) {
+      const entry = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        role: state.targetRole || 'General interview',
+        resumeName: state.resumeName,
+        durationSec: Math.round(((state.endedAt || Date.now()) - state.startedAt) / 1000),
+        questions: state.history.filter((m) => m.role === 'user').length,
+        report: data.report,
+        transcript: state.history.slice(),
+      };
+      const list = loadHistory();
+      list.unshift(entry);
+      saveHistory(list);
+      showReport(entry);
+    } else {
+      box.textContent = data.reply;
+    }
   } catch (err) {
     box.classList.remove('loading');
     if (err.code === 'AUTH') {
-      box.textContent = 'Sign in again to see your feedback.';
+      box.textContent = 'Sign in again to see your marks.';
       requestReauth(fetchFeedback);
       return;
     }
-    box.textContent = `Could not generate feedback: ${err.message}`;
+    box.textContent = `Could not mark this interview: ${err.message}`;
   }
 }
 
+/* ======================= Marks history & dashboard ======================= */
+const historyKey = () => `vat_history_${state.user?.sub || 'guest'}`;
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(historyKey())) || []; } catch { return []; }
+}
+function saveHistory(list) {
+  try { localStorage.setItem(historyKey(), JSON.stringify(list.slice(0, 30))); } catch { /* storage full or blocked */ }
+}
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = (iso, opts = { day: 'numeric', month: 'short' }) => new Date(iso).toLocaleDateString(undefined, opts);
+const fmtDuration = (sec) => (sec >= 60 ? `${Math.round(sec / 60)} min` : `${sec} s`);
+
+function showReport(entry) {
+  state.viewing = entry;
+  const r = entry.report;
+  $('feedback-text').textContent = '';
+  $('report-title').textContent = 'Your interview marks';
+  const list = (title, items) => `<div><h4>${esc(title)}</h4><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('') || '<li>None noted.</li>'}</ul></div>`;
+  $('report').innerHTML = `
+    <div class="rp-head">
+      <div class="rp-ring" style="--p:${r.overall}" role="img" aria-label="Overall mark ${r.overall} out of 100">
+        <div><strong>${r.overall}</strong><span>out of 100</span></div>
+      </div>
+      <div>
+        <span class="grade" title="Grade">${esc(r.grade)}</span>
+        <p class="rp-verdict">${esc(r.verdict)}</p>
+        <p class="rp-meta">${esc(entry.role)}, ${esc(fmtDate(entry.date, { day: 'numeric', month: 'short', year: 'numeric' }))}. ${entry.questions} answers in ${esc(fmtDuration(entry.durationSec))}.</p>
+      </div>
+    </div>
+    <div class="rp-cats">
+      ${r.categories.map((c) => `
+        <div class="rp-cat">
+          <span class="name">${esc(c.name)}</span>
+          <div class="track" role="img" aria-label="${esc(c.name)} ${c.score} out of 10"><div class="fill" style="width:${c.score * 10}%"></div></div>
+          <span class="score">${c.score}/10</span>
+          ${c.comment ? `<p class="comment">${esc(c.comment)}</p>` : ''}
+        </div>`).join('')}
+    </div>
+    <div class="rp-lists">
+      ${list('Strengths', r.strengths)}
+      ${list('Areas to improve', r.improvements)}
+      ${list('Practise next', r.practice)}
+    </div>`;
+  $('feedback-modal').hidden = false;
+}
+
+function renderDashboard() {
+  const list = loadHistory();
+  const marks = list.map((e) => e.report.overall);
+  const avg = marks.length ? Math.round(marks.reduce((a, b) => a + b, 0) / marks.length) : null;
+  $('st-count').textContent = list.length;
+  $('st-avg').innerHTML = avg === null ? '–' : `${avg}<small>/100</small>`;
+  $('st-best').innerHTML = marks.length ? `${Math.max(...marks)}<small>/100</small>` : '–';
+  $('st-last').innerHTML = marks.length ? `${marks[0]}<small>/100</small>` : '–';
+  const delta = $('st-delta');
+  delta.className = 'stat-delta';
+  delta.textContent = '';
+  if (marks.length > 1) {
+    const d = marks[0] - marks[1];
+    delta.textContent = d === 0 ? 'Same as last time' : `${d > 0 ? 'Up' : 'Down'} ${Math.abs(d)} from last time`;
+    if (d) delta.classList.add(d > 0 ? 'up' : 'down');
+  }
+  $('dash-sub').textContent = list.length
+    ? `You've taken ${list.length} mock interview${list.length > 1 ? 's' : ''}. Keep practising to raise your mark.`
+    : 'Upload your resume and start your first mock interview.';
+  renderChart(list.slice(0, 10).reverse());
+  renderHistory(list);
+}
+
+function renderChart(entries) {
+  const box = $('score-chart');
+  if (!entries.length) { box.innerHTML = '<p class="empty">Your marks appear here after your first interview.</p>'; return; }
+  const W = 340, H = 170, L = 28, R = 6, T = 18, B = 24;
+  const pw = W - L - R, ph = H - T - B;
+  const slot = pw / Math.max(entries.length, 5);
+  const bw = Math.min(28, slot * 0.6);
+  const y = (v) => T + ph - (v / 100) * ph;
+  let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of your last ${entries.length} interview marks out of 100">`;
+  [0, 50, 100].forEach((g) => { out += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}"/><text class="axis-label" x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${g}</text>`; });
+  entries.forEach((e, i) => {
+    const v = e.report.overall;
+    const cx = L + slot * i + slot / 2;
+    const x = cx - bw / 2, top = y(v), h = Math.max(T + ph - top, 2);
+    const r = Math.min(4, bw / 2, h);
+    // bar with 4px rounded top, flat on the baseline
+    const d = `M${x},${T + ph} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${T + ph} Z`;
+    out += `<rect class="hit" data-i="${i}" x="${cx - slot / 2}" y="${T}" width="${slot}" height="${ph}"/>`;
+    out += `<path class="bar" data-i="${i}" d="${d}"/>`;
+    out += `<text class="axis-label" x="${cx}" y="${H - 6}" text-anchor="middle">${esc(fmtDate(e.date))}</text>`;
+    if (i === entries.length - 1) out += `<text class="val-label" x="${cx}" y="${top - 5}" text-anchor="middle">${v}</text>`;
+  });
+  box.innerHTML = out + '</svg>';
+  const tip = $('chart-tip');
+  box.querySelectorAll('.hit').forEach((hit) => {
+    const i = Number(hit.dataset.i), e = entries[i];
+    const bar = box.querySelector(`.bar[data-i="${i}"]`);
+    hit.addEventListener('mouseenter', () => {
+      bar.classList.add('is-hover');
+      tip.innerHTML = `<strong>${e.report.overall}/100</strong> ${esc(e.report.grade)}<br>${esc(e.role)}<br>${esc(fmtDate(e.date, { day: 'numeric', month: 'short', year: 'numeric' }))}`;
+      const rc = bar.getBoundingClientRect();
+      tip.style.left = `${rc.left + rc.width / 2}px`;
+      tip.style.top = `${rc.top}px`;
+      tip.hidden = false;
+    });
+    hit.addEventListener('mouseleave', () => { bar.classList.remove('is-hover'); tip.hidden = true; });
+    hit.addEventListener('click', () => { tip.hidden = true; showReport(e); });
+  });
+}
+
+function renderHistory(list) {
+  const ul = $('history-list');
+  if (!list.length) { ul.innerHTML = '<li><p class="empty">No interviews yet. Your results will be listed here.</p></li>'; return; }
+  ul.innerHTML = list.slice(0, 8).map((e, i) => `
+    <li><button class="history-item" data-i="${i}">
+      <span class="hi-main">
+        <span class="hi-role">${esc(e.role)}</span>
+        <span class="hi-meta">${esc(fmtDate(e.date, { day: 'numeric', month: 'short', year: 'numeric' }))}, ${e.questions} answers</span>
+      </span>
+      <span class="mark-chip"><b>${e.report.overall}</b><span class="muted small">/100</span> <span class="grade">${esc(e.report.grade)}</span></span>
+    </button></li>`).join('');
+  ul.querySelectorAll('.history-item').forEach((btn) => { btn.onclick = () => showReport(list[Number(btn.dataset.i)]); });
+}
+
 function downloadTranscript() {
+  const e = state.viewing;
   const name = state.user?.given_name || 'You';
-  const lines = state.history.map((m) => `${m.role === 'assistant' ? 'Aria' : name}: ${m.content}`);
-  const feedback = $('feedback-text').textContent;
-  const text = `Mock interview transcript\nDate: ${new Date().toLocaleString()}\nRole: ${state.targetRole || 'not specified'}\n\n${lines.join('\n\n')}\n\n--- Feedback ---\n${feedback}\n`;
+  const transcript = e ? e.transcript : state.history;
+  const lines = transcript.map((m) => `${m.role === 'assistant' ? 'Aria' : name}: ${m.content}`);
+  let marks = $('feedback-text').textContent;
+  if (e) {
+    const r = e.report;
+    marks = [`Overall mark: ${r.overall}/100 (grade ${r.grade})`, r.verdict, '', ...r.categories.map((c) => `${c.name}: ${c.score}/10. ${c.comment}`), '',
+      `Strengths:\n- ${r.strengths.join('\n- ')}`, `Areas to improve:\n- ${r.improvements.join('\n- ')}`, `Practise next:\n- ${r.practice.join('\n- ')}`].join('\n');
+  }
+  const when = e ? new Date(e.date).toLocaleString() : new Date().toLocaleString();
+  const role = e ? e.role : state.targetRole || 'General interview';
+  const text = `Mock interview report\nCandidate: ${state.user?.name || name}\nDate: ${when}\nRole: ${role}\n\n=== Marks ===\n${marks}\n\n=== Transcript ===\n${lines.join('\n\n')}\n`;
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'mock-interview-transcript.txt' });
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'mock-interview-report.txt' });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -699,7 +855,8 @@ function wire() {
     askAI(v);
   });
 
-  $('back-btn').onclick = () => { $('feedback-modal').hidden = true; showScreen('dashboard'); };
+  $('back-btn').onclick = () => { $('feedback-modal').hidden = true; showScreen('dashboard'); renderDashboard(); };
+  $('feedback-modal').addEventListener('click', (e) => { if (e.target.id === 'feedback-modal' && !state.active && !$('feedback-text').classList.contains('loading')) $('back-btn').click(); });
   $('download-btn').onclick = downloadTranscript;
 
   window.addEventListener('beforeunload', () => { stopSpeaking(); cleanupMedia(); });

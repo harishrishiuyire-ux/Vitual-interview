@@ -97,13 +97,25 @@ ${resume}
   if (mode === 'feedback') {
     return `${shared}
 
-The interview has just ended. Give the candidate final feedback on the whole conversation.
-Write plain text (no markdown symbols such as #, * or **). Use exactly these short labelled sections, each on its own line:
-Overall score: X/10 followed by one sentence.
-Strengths: two or three specific points drawn from their actual answers.
-Areas to improve: two or three specific, actionable points.
-Practice next: two questions they should rehearse before a real interview.
-Keep it under 220 words. Be honest and kind.`;
+The interview has just ended. Mark the candidate's performance across the whole conversation, like a fair but demanding examiner.
+Base every mark only on the answers they actually gave. Short, vague or missing answers must score low.
+
+Reply with ONLY a JSON object (no markdown, no code fences, no text before or after) in exactly this shape:
+{
+  "overall": <integer 0-100>,
+  "verdict": "<one sentence summarising their performance>",
+  "categories": [
+    {"name": "Communication", "score": <integer 0-10>, "comment": "<one short sentence>"},
+    {"name": "Technical knowledge", "score": <integer 0-10>, "comment": "<one short sentence>"},
+    {"name": "Problem solving", "score": <integer 0-10>, "comment": "<one short sentence>"},
+    {"name": "Answer structure", "score": <integer 0-10>, "comment": "<one short sentence>"},
+    {"name": "Confidence", "score": <integer 0-10>, "comment": "<one short sentence>"}
+  ],
+  "strengths": ["<specific point from their answers>", "<...>"],
+  "improvements": ["<specific, actionable point>", "<...>"],
+  "practice": ["<a question to rehearse>", "<...>"]
+}
+Give two or three items in each list.`;
   }
 
   return `${shared}
@@ -171,7 +183,7 @@ async function callAnthropic(system, messages, maxTokens) {
   return (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
 }
 
-async function callGemini(system, messages, maxTokens) {
+async function callGemini(system, messages, maxTokens, json = false) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
   const r = await fetch(url, {
     method: 'POST',
@@ -180,7 +192,11 @@ async function callGemini(system, messages, maxTokens) {
       systemInstruction: { parts: [{ text: system }] },
       contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
       // Generous limit: some Gemini models spend output tokens on internal "thinking".
-      generationConfig: { maxOutputTokens: maxTokens * 4, temperature: 0.7 },
+      generationConfig: {
+        maxOutputTokens: maxTokens * 4,
+        temperature: json ? 0.3 : 0.7,
+        ...(json ? { responseMimeType: 'application/json' } : {}),
+      },
     }),
     signal: AbortSignal.timeout(45000),
   });
@@ -190,10 +206,61 @@ async function callGemini(system, messages, maxTokens) {
   return parts.map((p) => p.text || '').join('').trim();
 }
 
-function callAI(system, messages, maxTokens) {
+function callAI(system, messages, maxTokens, json = false) {
   return provider === 'gemini'
-    ? callGemini(system, messages, maxTokens)
+    ? callGemini(system, messages, maxTokens, json)
     : callAnthropic(system, messages, maxTokens);
+}
+
+/* ---------------- Marks: parse and clean the AI's JSON report ---------------- */
+const CATEGORY_NAMES = ['Communication', 'Technical knowledge', 'Problem solving', 'Answer structure', 'Confidence'];
+
+function gradeFor(score) {
+  if (score >= 90) return 'A+';
+  if (score >= 80) return 'A';
+  if (score >= 70) return 'B+';
+  if (score >= 60) return 'B';
+  if (score >= 50) return 'C';
+  return 'D';
+}
+
+function cleanList(v) {
+  return (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 4).map((x) => x.trim().slice(0, 300));
+}
+
+function parseReport(text) {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start === -1 || end <= start) return null;
+  let raw;
+  try { raw = JSON.parse(text.slice(start, end + 1)); } catch { return null; }
+  const overall = Math.max(0, Math.min(100, Math.round(Number(raw.overall))));
+  if (!Number.isFinite(overall)) return null;
+  const byName = new Map((Array.isArray(raw.categories) ? raw.categories : []).map((c) => [String(c?.name || '').toLowerCase(), c]));
+  const categories = CATEGORY_NAMES.map((name) => {
+    const c = byName.get(name.toLowerCase()) || {};
+    const score = Math.max(0, Math.min(10, Math.round(Number(c.score) || 0)));
+    return { name, score, comment: typeof c.comment === 'string' ? c.comment.slice(0, 240) : '' };
+  });
+  return {
+    overall,
+    grade: gradeFor(overall),
+    verdict: typeof raw.verdict === 'string' ? raw.verdict.slice(0, 300) : '',
+    categories,
+    strengths: cleanList(raw.strengths),
+    improvements: cleanList(raw.improvements),
+    practice: cleanList(raw.practice),
+  };
+}
+
+function reportToText(r) {
+  return [
+    `Overall mark: ${r.overall}/100 (${r.grade}). ${r.verdict}`,
+    ...r.categories.map((c) => `${c.name}: ${c.score}/10. ${c.comment}`),
+    `Strengths: ${r.strengths.join(' ')}`,
+    `Areas to improve: ${r.improvements.join(' ')}`,
+    `Practice next: ${r.practice.join(' ')}`,
+  ].join('\n');
 }
 
 /* ---------------- Routes ---------------- */
@@ -218,8 +285,17 @@ app.post('/api/interview', limiter, requireGoogleUser, async (req, res) => {
   const messages = buildMessages(history, safeMode);
 
   try {
-    const reply = await callAI(system, messages, safeMode === 'feedback' ? 700 : 350);
+    const isFeedback = safeMode === 'feedback';
+    const reply = await callAI(system, messages, isFeedback ? 900 : 350, isFeedback);
     if (!reply) throw new Error('Empty reply from AI provider');
+    if (isFeedback) {
+      const report = parseReport(reply);
+      if (report) {
+        report.questionsAnswered = normalizeHistory(history).filter((m) => m.role === 'user').length;
+        return res.json({ report, reply: reportToText(report) });
+      }
+      console.warn('[ai] Feedback was not valid JSON; sending plain text instead.');
+    }
     return res.json({ reply });
   } catch (err) {
     console.error('[ai]', err.message);

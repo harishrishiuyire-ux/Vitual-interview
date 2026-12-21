@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#2B1A0E" />
   <title>Virtual AI Teacher &amp; Mock Interviewer</title>
   <meta name="description" content="Practise spoken mock interviews with an AI teacher that reads your resume, listens, replies aloud and asks follow-up questions." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313203B'/><circle cx='50' cy='42' r='15' fill='white'/><path d='M24 82c5-14 15-20 26-20s21 6 26 20' fill='%230E6B58'/></svg>" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -239,62 +242,90 @@
     <!-- ================= Dashboard ================= -->
     <section id="screen-dashboard" class="screen">
       <div class="dash">
-        <div class="dash-main">
+        <div class="dash-head">
           <h2>Welcome, <span id="dash-name"></span></h2>
-          <p class="muted">Two steps and you're in the interview room.</p>
-
-          <ol class="steps">
-            <li class="step">
-              <div class="step-head">
-                <span class="step-num">1</span>
-                <h3>Upload your resume</h3>
-              </div>
-              <label id="dropzone" class="dropzone" for="resume-input">
-                <input type="file" id="resume-input" accept=".pdf,.docx,.txt" hidden />
-                <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>Choose a file</strong> or drop it here</span>
-                <span class="muted small">PDF, DOCX or TXT, up to 5 MB. It's read in your browser.</span>
-              </label>
-
-              <div id="resume-status" class="resume-status" hidden>
-                <div class="rs-row">
-                  <span class="rs-badge" id="rs-badge"></span>
-                  <div class="rs-info">
-                    <strong id="rs-name"></strong>
-                    <span class="muted small" id="rs-meta"></span>
-                  </div>
-                </div>
-                <details id="rs-preview-wrap" hidden>
-                  <summary>Check the extracted text</summary>
-                  <pre id="rs-preview"></pre>
-                </details>
-              </div>
-            </li>
-
-            <li class="step">
-              <div class="step-head">
-                <span class="step-num">2</span>
-                <h3>Name the role you're preparing for <span class="muted optional">optional</span></h3>
-              </div>
-              <input id="role-input" class="text-input" type="text" maxlength="120" placeholder="For example: Frontend Developer, Data Analyst" />
-            </li>
-          </ol>
-
-          <button id="start-btn" class="btn-primary btn-xl" disabled>Start interview</button>
+          <p class="muted" id="dash-sub">Upload your resume and start your first mock interview.</p>
         </div>
 
-        <aside class="dash-side">
-          <h3>Before you start</h3>
-          <ul class="checklist">
-            <li>Use Chrome or Edge so Aria can hear you.</li>
-            <li>Wear headphones so she doesn't hear herself.</li>
-            <li>Pause for two seconds when you've finished an answer, and it's sent automatically.</li>
-            <li>You can type an answer at any time instead.</li>
-            <li>The interview takes as long as you like. End it to get your score.</li>
-          </ul>
-        </aside>
+        <div class="stats" id="stats">
+          <div class="stat"><span class="stat-label">Interviews taken</span><strong class="stat-value" id="st-count">0</strong></div>
+          <div class="stat"><span class="stat-label">Average mark</span><strong class="stat-value" id="st-avg">–</strong></div>
+          <div class="stat"><span class="stat-label">Best mark</span><strong class="stat-value" id="st-best">–</strong></div>
+          <div class="stat"><span class="stat-label">Last mark</span><strong class="stat-value" id="st-last">–</strong><span class="stat-delta" id="st-delta"></span></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-main">
+            <ol class="steps">
+              <li class="step">
+                <div class="step-head">
+                  <span class="step-num">1</span>
+                  <h3>Upload your resume</h3>
+                </div>
+                <label id="dropzone" class="dropzone" for="resume-input">
+                  <input type="file" id="resume-input" accept=".pdf,.docx,.txt" hidden />
+                  <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span><strong>Choose a file</strong> or drop it here</span>
+                  <span class="muted small">PDF, DOCX or TXT, up to 5 MB. It's read in your browser.</span>
+                </label>
+
+                <div id="resume-status" class="resume-status" hidden>
+                  <div class="rs-row">
+                    <span class="rs-badge" id="rs-badge"></span>
+                    <div class="rs-info">
+                      <strong id="rs-name"></strong>
+                      <span class="muted small" id="rs-meta"></span>
+                    </div>
+                  </div>
+                  <details id="rs-preview-wrap" hidden>
+                    <summary>Check the extracted text</summary>
+                    <pre id="rs-preview"></pre>
+                  </details>
+                </div>
+              </li>
+
+              <li class="step">
+                <div class="step-head">
+                  <span class="step-num">2</span>
+                  <h3>Name the role you're preparing for <span class="muted optional">optional</span></h3>
+                </div>
+                <input id="role-input" class="text-input" type="text" maxlength="120" placeholder="For example: Frontend Developer, Data Analyst" />
+              </li>
+            </ol>
+
+            <button id="start-btn" class="btn-primary btn-xl" disabled>Start interview</button>
+            <p class="muted small start-hint" id="start-hint">Upload your resume to start.</p>
+          </div>
+
+          <aside class="dash-side">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Your marks</h3>
+                <span class="muted small">Last 10 interviews, out of 100</span>
+              </div>
+              <div id="score-chart" class="score-chart"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>Past interviews</h3></div>
+              <ul id="history-list" class="history-list"></ul>
+            </section>
+
+            <details class="panel tips">
+              <summary>Tips before you start</summary>
+              <ul class="checklist">
+                <li>Use Chrome or Edge so Aria can hear you.</li>
+                <li>Wear headphones so she doesn't hear herself.</li>
+                <li>Pause for two seconds when you've finished an answer, and it's sent automatically.</li>
+                <li>You can type an answer at any time instead.</li>
+                <li>End the interview to get your marks.</li>
+              </ul>
+            </details>
+          </aside>
+        </div>
       </div>
     </section>
+
 
     <!-- ================= Interview room ================= -->
     <section id="screen-room" class="screen room">
@@ -465,11 +496,12 @@
 
   <!-- ================= Feedback modal ================= -->
   <div id="feedback-modal" class="modal" hidden>
-    <div class="modal-card">
-      <h3>Your interview feedback</h3>
+    <div class="modal-card report-card" role="dialog" aria-labelledby="report-title">
+      <h3 id="report-title">Your interview marks</h3>
+      <div id="report" class="report"></div>
       <div id="feedback-text" class="feedback-text"></div>
       <div class="modal-actions">
-        <button id="download-btn" class="btn-quiet">Download transcript</button>
+        <button id="download-btn" class="btn-quiet">Download report</button>
         <button id="back-btn" class="btn-primary">Back to dashboard</button>
       </div>
     </div>
@@ -486,6 +518,7 @@
   </div>
 
   <div id="toast" class="toast" hidden></div>
+  <div id="chart-tip" class="chart-tip" role="tooltip" hidden></div>
 
 </body>
 </html>
