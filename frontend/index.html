@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Virtual AI Teacher &amp; Mock Interviewer</title>
-  <meta name="description" content="Practice spoken mock interviews with an AI teacher that reads your resume, listens, replies aloud and asks follow-up questions." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%237c5cff'/><circle cx='50' cy='42' r='16' fill='white'/><path d='M22 84c6-16 18-22 28-22s22 6 28 22' fill='white'/></svg>" />
+  <meta name="description" content="Practise spoken mock interviews with an AI teacher that reads your resume, listens, replies aloud and asks follow-up questions." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313203B'/><circle cx='50' cy='42' r='15' fill='white'/><path d='M24 82c5-14 15-20 26-20s21 6 26 20' fill='%230E6B58'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 
   <!-- Google Identity Services (GCP OAuth 2.0, no Firebase) -->
@@ -22,114 +22,146 @@
   <!-- ================= Top bar ================= -->
   <header class="topbar" id="topbar" hidden>
     <div class="logo">
-      <span class="logo-mark"></span>
+      <svg viewBox="0 0 32 32" class="logo-mark" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13203B"/><circle cx="16" cy="13.5" r="5" fill="#fff"/><path d="M7.5 26c1.6-4.6 5-6.6 8.5-6.6s6.9 2 8.5 6.6" fill="#0E6B58"/></svg>
       <span>Virtual AI Teacher</span>
     </div>
     <div class="user-chip">
       <img id="user-avatar" alt="" referrerpolicy="no-referrer" />
       <span id="user-name"></span>
-      <button id="signout-btn" class="btn-ghost">Sign out</button>
+      <button id="signout-btn" class="btn-quiet">Sign out</button>
     </div>
   </header>
 
   <main>
     <!-- ================= Login ================= -->
     <section id="screen-login" class="screen active">
-      <div class="login-card">
-        <div class="login-avatar">
-          <div class="ring"></div>
-          <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#teacher-face" /></svg>
+      <div class="login">
+        <div class="login-copy">
+          <div class="logo">
+            <svg viewBox="0 0 32 32" class="logo-mark" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13203B"/><circle cx="16" cy="13.5" r="5" fill="#fff"/><path d="M7.5 26c1.6-4.6 5-6.6 8.5-6.6s6.9 2 8.5 6.6" fill="#0E6B58"/></svg>
+            <span>Virtual AI Teacher</span>
+          </div>
+          <h1>Practise the interview before the interview.</h1>
+          <p class="lead">Upload your resume and sit a spoken mock interview with Aria. She asks about your own projects and skills, listens to your answers, and tells you what to sharpen before the real thing.</p>
+          <div id="google-btn" class="google-btn"></div>
+          <p class="error-text" id="login-error" hidden></p>
+          <ul class="facts">
+            <li><strong>Resume-based questions.</strong> Every question comes from your experience.</li>
+            <li><strong>Voice in, voice out.</strong> Answer out loud, as you would in a real interview.</li>
+            <li><strong>Feedback as you go.</strong> A tip after each answer and a score at the end.</li>
+          </ul>
         </div>
-        <h1>Virtual AI Teacher<br /><span>&amp; Mock Interviewer</span></h1>
-        <p class="lead">Upload your resume, switch on your camera and practise a real spoken interview. Aria listens, replies out loud and asks follow-up questions drawn from your own experience.</p>
-        <div id="google-btn" class="google-btn"></div>
-        <p class="error-text" id="login-error" hidden></p>
-        <ul class="features">
-          <li>Questions from your resume</li>
-          <li>Speaks and listens</li>
-          <li>Feedback after every answer</li>
-        </ul>
+
+        <div class="login-preview" aria-hidden="true">
+          <div class="preview-tile">
+            <div class="preview-avatar">
+              <span class="preview-ring"></span>
+              <svg viewBox="0 0 120 120"><use href="#teacher-face" /></svg>
+            </div>
+            <p class="preview-name">Aria, your interviewer</p>
+          </div>
+          <div class="preview-question">
+            <p class="pq-who">Aria</p>
+            <p>“You led the migration to React at Acme. What was the hardest trade-off you made, and how did you measure whether it paid off?”</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ================= Dashboard ================= -->
     <section id="screen-dashboard" class="screen">
       <div class="dash">
-        <h2>Welcome, <span id="dash-name"></span></h2>
-        <p class="muted">Step 1: upload your resume. Step 2: start the interview.</p>
+        <div class="dash-main">
+          <h2>Welcome, <span id="dash-name"></span></h2>
+          <p class="muted">Two steps and you're in the interview room.</p>
 
-        <div class="card">
-          <label id="dropzone" class="dropzone" for="resume-input">
-            <input type="file" id="resume-input" accept=".pdf,.docx,.txt" hidden />
-            <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <strong>Drop your resume here or click to browse</strong>
-            <span class="muted">PDF, DOCX or TXT, up to 5 MB. It's read in your browser.</span>
-          </label>
-
-          <div id="resume-status" class="resume-status" hidden>
-            <div class="rs-row">
-              <span class="rs-badge" id="rs-badge"></span>
-              <div class="rs-info">
-                <strong id="rs-name"></strong>
-                <span class="muted" id="rs-meta"></span>
+          <ol class="steps">
+            <li class="step">
+              <div class="step-head">
+                <span class="step-num">1</span>
+                <h3>Upload your resume</h3>
               </div>
-            </div>
-            <details id="rs-preview-wrap" hidden>
-              <summary>Preview extracted text</summary>
-              <pre id="rs-preview"></pre>
-            </details>
-          </div>
+              <label id="dropzone" class="dropzone" for="resume-input">
+                <input type="file" id="resume-input" accept=".pdf,.docx,.txt" hidden />
+                <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><strong>Choose a file</strong> or drop it here</span>
+                <span class="muted small">PDF, DOCX or TXT, up to 5 MB. It's read in your browser.</span>
+              </label>
+
+              <div id="resume-status" class="resume-status" hidden>
+                <div class="rs-row">
+                  <span class="rs-badge" id="rs-badge"></span>
+                  <div class="rs-info">
+                    <strong id="rs-name"></strong>
+                    <span class="muted small" id="rs-meta"></span>
+                  </div>
+                </div>
+                <details id="rs-preview-wrap" hidden>
+                  <summary>Check the extracted text</summary>
+                  <pre id="rs-preview"></pre>
+                </details>
+              </div>
+            </li>
+
+            <li class="step">
+              <div class="step-head">
+                <span class="step-num">2</span>
+                <h3>Name the role you're preparing for <span class="muted optional">optional</span></h3>
+              </div>
+              <input id="role-input" class="text-input" type="text" maxlength="120" placeholder="For example: Frontend Developer, Data Analyst" />
+            </li>
+          </ol>
+
+          <button id="start-btn" class="btn-primary btn-xl" disabled>Start interview</button>
         </div>
 
-        <div class="card">
-          <label class="field">
-            <span>Target role <em class="muted">(optional)</em></span>
-            <input id="role-input" type="text" maxlength="120" placeholder="e.g. Frontend Developer, Data Analyst, Product Manager" />
-          </label>
-        </div>
-
-        <button id="start-btn" class="btn-primary btn-xl" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14M5 18h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Start Interview
-        </button>
-        <p class="muted small center">Works best in Chrome or Edge. Headphones help Aria hear you clearly.</p>
+        <aside class="dash-side">
+          <h3>Before you start</h3>
+          <ul class="checklist">
+            <li>Use Chrome or Edge so Aria can hear you.</li>
+            <li>Wear headphones so she doesn't hear herself.</li>
+            <li>Pause for two seconds when you've finished an answer, and it's sent automatically.</li>
+            <li>You can type an answer at any time instead.</li>
+            <li>The interview takes as long as you like. End it to get your score.</li>
+          </ul>
+        </aside>
       </div>
     </section>
 
     <!-- ================= Interview room ================= -->
     <section id="screen-room" class="screen room">
       <div class="stage">
-        <div class="panel teacher-panel" id="teacher-panel" data-state="idle">
+        <div class="tile teacher-tile" id="teacher-panel" data-state="idle">
           <div class="avatar-wrap">
             <div class="ring"></div>
             <div class="ring ring2"></div>
             <svg viewBox="0 0 120 120" class="avatar" role="img" aria-label="Aria, your AI teacher">
               <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
-              <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#7c5cff" />
-              <path d="M48 86l12 14 12-14" fill="#efeaff" />
-              <rect x="53" y="72" width="14" height="14" rx="5" fill="#e9b48f" />
-              <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#3a2a22" />
-              <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f2c4a0" />
-              <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#3a2a22" />
-              <circle cx="51" cy="56" r="7" fill="none" stroke="#2a2340" stroke-width="2" />
-              <circle cx="69" cy="56" r="7" fill="none" stroke="#2a2340" stroke-width="2" />
-              <path d="M58 56h4" stroke="#2a2340" stroke-width="2" />
-              <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#2a2340" /><circle cx="69" cy="56" r="2.4" fill="#2a2340" /></g>
-              <ellipse class="mouth" cx="60" cy="70" rx="5" ry="2" fill="#b4505a" />
+              <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#0E6B58" />
+              <path d="M48 86l12 14 12-14" fill="#F4F6F9" />
+              <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
+              <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
+              <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
+              <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
+              <circle cx="51" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
+              <circle cx="69" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
+              <path d="M58 56h4" stroke="#13203B" stroke-width="2" />
+              <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#13203B" /><circle cx="69" cy="56" r="2.4" fill="#13203B" /></g>
+              <ellipse class="mouth" cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
             </svg>
           </div>
           <div class="wave" id="wave" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span><span></span>
             <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
-          <div class="status-pill"><span class="dot"></span><span id="teacher-status">Getting ready…</span></div>
-          <div class="name-tag">Aria · AI Teacher</div>
+          <p class="status" aria-live="polite"><span class="dot"></span><span id="teacher-status">Getting ready…</span></p>
+          <div class="name-tag">Aria, AI teacher</div>
         </div>
 
-        <div class="panel user-panel">
+        <div class="tile user-tile">
           <video id="user-video" autoplay playsinline muted></video>
           <div class="cam-off" id="cam-off" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76M15 14v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76M15 14v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             <span id="cam-off-text">Camera off</span>
           </div>
           <div class="live-caption" id="live-caption"></div>
@@ -138,28 +170,27 @@
       </div>
 
       <div class="controls">
-        <button id="mic-btn" class="ctrl" title="Mute / unmute microphone">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-on" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm6-3a6 6 0 0 1-12 0m6 6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <button id="mic-btn" class="ctrl" title="Mute or unmute your microphone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm6-3a6 6 0 0 1-12 0m6 6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="i-off" d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span>Mute</span>
         </button>
-        <button id="cam-btn" class="ctrl" title="Turn camera on / off">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14M5 18h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="i-off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <button id="cam-btn" class="ctrl" title="Turn your camera on or off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14M5 18h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="i-off" d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span>Camera off</span>
         </button>
-        <button id="end-btn" class="ctrl danger" title="End the interview and get feedback">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c4.5-4 11.5-4 16 0l-2 2.5-3-1.2V14c-2-.6-4-.6-6 0v2.3l-3 1.2z" fill="currentColor"/></svg>
-          <span>End Interview</span>
+        <button id="end-btn" class="ctrl danger" title="End the interview and see your feedback">
+          <span>End interview</span>
         </button>
       </div>
 
       <aside class="transcript-panel">
         <div class="transcript-head">
-          <strong>Live transcript</strong>
+          <h3>Transcript</h3>
           <span class="timer" id="timer">00:00</span>
         </div>
         <div id="transcript" class="transcript" aria-live="polite"></div>
         <form id="chat-form" class="chat-form" autocomplete="off">
-          <input id="chat-input" type="text" placeholder="Speak, or type your answer here…" />
+          <input id="chat-input" class="text-input" type="text" placeholder="Speak, or type your answer" aria-label="Type your answer" />
           <button type="submit" class="btn-primary">Send</button>
         </form>
       </aside>
@@ -169,10 +200,10 @@
   <!-- ================= Feedback modal ================= -->
   <div id="feedback-modal" class="modal" hidden>
     <div class="modal-card">
-      <h3>Interview feedback</h3>
+      <h3>Your interview feedback</h3>
       <div id="feedback-text" class="feedback-text"></div>
       <div class="modal-actions">
-        <button id="download-btn" class="btn-ghost">Download transcript</button>
+        <button id="download-btn" class="btn-quiet">Download transcript</button>
         <button id="back-btn" class="btn-primary">Back to dashboard</button>
       </div>
     </div>
@@ -181,10 +212,10 @@
   <!-- ================= Re-auth modal (Google ID tokens last ~1 hour) ================= -->
   <div id="reauth-modal" class="modal" hidden>
     <div class="modal-card small-card">
-      <h3>Please sign in again</h3>
-      <p class="muted">Your Google session expired. Sign in to carry on where you left off.</p>
+      <h3>Sign in again to continue</h3>
+      <p class="muted">Your Google session expired. Sign in and the interview picks up where it stopped.</p>
       <div id="reauth-btn" class="google-btn"></div>
-      <button id="reauth-cancel" class="btn-ghost">Sign out instead</button>
+      <button id="reauth-cancel" class="btn-quiet">Sign out instead</button>
     </div>
   </div>
 
@@ -194,21 +225,21 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2b2350" /><stop offset="1" stop-color="#16132b" />
+        <stop offset="0" stop-color="#22345a" /><stop offset="1" stop-color="#13203B" />
       </linearGradient>
       <symbol id="teacher-face" viewBox="0 0 120 120">
         <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
-        <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#7c5cff" />
-        <path d="M48 86l12 14 12-14" fill="#efeaff" />
-        <rect x="53" y="72" width="14" height="14" rx="5" fill="#e9b48f" />
-        <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#3a2a22" />
-        <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f2c4a0" />
-        <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#3a2a22" />
-        <circle cx="51" cy="56" r="7" fill="none" stroke="#2a2340" stroke-width="2" />
-        <circle cx="69" cy="56" r="7" fill="none" stroke="#2a2340" stroke-width="2" />
-        <path d="M58 56h4" stroke="#2a2340" stroke-width="2" />
-        <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#2a2340" /><circle cx="69" cy="56" r="2.4" fill="#2a2340" /></g>
-        <ellipse class="mouth" cx="60" cy="70" rx="5" ry="2" fill="#b4505a" />
+        <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#0E6B58" />
+        <path d="M48 86l12 14 12-14" fill="#F4F6F9" />
+        <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
+        <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
+        <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
+        <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
+        <circle cx="51" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
+        <circle cx="69" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
+        <path d="M58 56h4" stroke="#13203B" stroke-width="2" />
+        <circle cx="51" cy="56" r="2.4" fill="#13203B" /><circle cx="69" cy="56" r="2.4" fill="#13203B" />
+        <ellipse cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
       </symbol>
     </defs>
   </svg>

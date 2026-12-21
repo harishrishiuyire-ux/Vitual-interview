@@ -21,7 +21,7 @@ const {
   ANTHROPIC_API_KEY,
   ANTHROPIC_MODEL = 'claude-sonnet-5-5',
   GEMINI_API_KEY,
-  GEMINI_MODEL = 'gemini-2.5-flash',
+  GEMINI_MODEL = 'gemini-3.5-flash-lite',
 } = process.env;
 
 const provider = AI_PROVIDER.trim().toLowerCase();
@@ -223,7 +223,13 @@ app.post('/api/interview', limiter, requireGoogleUser, async (req, res) => {
     return res.json({ reply });
   } catch (err) {
     console.error('[ai]', err.message);
-    return res.status(502).json({ error: 'The AI teacher could not answer just now. Please try again.' });
+    const status = Number((err.message.match(/API (\d{3})/) || [])[1]);
+    let hint = 'Aria could not reply. Try again in a moment.';
+    if (status === 400 || status === 401 || status === 403) hint = 'Aria could not reply: the AI API key on the server is missing or invalid.';
+    else if (status === 404) hint = 'Aria could not reply: the AI model set on the server is not available. Update GEMINI_MODEL or ANTHROPIC_MODEL.';
+    else if (status === 429) hint = 'Aria could not reply: the AI usage limit was reached. Wait a minute and try again.';
+    else if (err.name === 'TimeoutError') hint = 'Aria took too long to reply. Try again.';
+    return res.status(502).json({ error: hint });
   }
 });
 

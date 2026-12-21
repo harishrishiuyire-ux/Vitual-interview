@@ -68,8 +68,8 @@ const STATUS_TEXT = {
   listening: 'Watching & listening…',
   thinking: 'Thinking…',
   speaking: 'Speaking…',
-  muted: 'Watching · your mic is muted, type your answer',
-  waiting: 'Watching · type your answer below',
+  muted: 'Mic muted. Type your answer below',
+  waiting: 'Type your answer below',
 };
 function setTeacherState(s) {
   state.teacherState = s;
@@ -110,7 +110,7 @@ function decodeJwt(token) {
   return JSON.parse(json);
 }
 
-const BUTTON_OPTS = { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 280 };
+const BUTTON_OPTS = { theme: 'outline', size: 'large', shape: 'rectangular', text: 'continue_with', width: 300 };
 
 function initGoogle(attempt = 0) {
   if (!window.google?.accounts?.id) {

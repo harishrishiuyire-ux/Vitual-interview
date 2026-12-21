@@ -139,7 +139,7 @@ git push -u origin main
    | `ANTHROPIC_API_KEY` | from https://console.anthropic.com → API Keys (if using Claude) |
    | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` (or any model your key can use) |
    | `GEMINI_API_KEY` | from https://aistudio.google.com → Get API key (if using Gemini) |
-   | `GEMINI_MODEL` | `gemini-2.5-flash` (check Google's docs for current model names) |
+   | `GEMINI_MODEL` | `gemini-3.5-flash-lite` (check Google's docs for current model names) |
    | `NODE_VERSION` | `20` |
 
    Don't set `PORT`. Render sets it for you.
