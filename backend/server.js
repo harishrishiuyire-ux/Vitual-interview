@@ -206,10 +206,21 @@ async function callGemini(system, messages, maxTokens, json = false) {
   return parts.map((p) => p.text || '').join('').trim();
 }
 
-function callAI(system, messages, maxTokens, json = false) {
-  return provider === 'gemini'
+async function callAI(system, messages, maxTokens, json = false) {
+  const once = () => (provider === 'gemini'
     ? callGemini(system, messages, maxTokens, json)
-    : callAnthropic(system, messages, maxTokens);
+    : callAnthropic(system, messages, maxTokens));
+  // Providers sometimes return 503/529 ("high demand") or 429 for a moment: retry twice with a short wait.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await once();
+    } catch (err) {
+      const status = Number((err.message.match(/API (\d{3})/) || [])[1]);
+      if (attempt >= 2 || ![429, 500, 503, 529].includes(status)) throw err;
+      console.warn(`[ai] ${status}, retrying (${attempt + 1}/2)`);
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+  }
 }
 
 /* ---------------- Marks: parse and clean the AI's JSON report ---------------- */
@@ -304,6 +315,7 @@ app.post('/api/interview', limiter, requireGoogleUser, async (req, res) => {
     if (status === 400 || status === 401 || status === 403) hint = 'Aria could not reply: the AI API key on the server is missing or invalid.';
     else if (status === 404) hint = 'Aria could not reply: the AI model set on the server is not available. Update GEMINI_MODEL or ANTHROPIC_MODEL.';
     else if (status === 429) hint = 'Aria could not reply: the AI usage limit was reached. Wait a minute and try again.';
+    else if (status === 503 || status === 529) hint = 'Aria could not reply: the AI service is busy right now. Press Retry in a few seconds.';
     else if (err.name === 'TimeoutError') hint = 'Aria took too long to reply. Try again.';
     return res.status(502).json({ error: hint });
   }
