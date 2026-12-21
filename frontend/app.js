@@ -46,6 +46,7 @@ const state = {
   teacherState: 'idle',
   speechToken: null,
   pendingRetry: null,
+  questionCount: 0,
 };
 
 /* ============================== UI helpers ============================== */
@@ -445,6 +446,7 @@ async function askAI(userText, { echo = true } = {}) {
   if (userText) {
     state.history.push({ role: 'user', content: userText });
     if (echo) addMsg('you', userText);
+    $('teacher-caption').textContent = '';
   }
   setTeacherState('thinking');
 
@@ -474,6 +476,9 @@ async function askAI(userText, { echo = true } = {}) {
   if (!state.active) return;
   state.history.push({ role: 'assistant', content: reply });
   addMsg('teacher', reply);
+  state.questionCount += 1;
+  $('q-count').textContent = state.questionCount;
+  $('teacher-caption').textContent = reply;
   await speak(reply);
   afterTeacherTurn();
 }
@@ -492,6 +497,10 @@ async function startInterview() {
   voiceBlocked = false;
   $('transcript').innerHTML = '';
   $('cam-off').hidden = true;
+  state.questionCount = 0;
+  $('q-count').textContent = '0';
+  $('teacher-caption').textContent = '';
+  $('room-role').textContent = state.targetRole || 'General interview';
   updateControls();
   showScreen('room');
   setTeacherState('idle');

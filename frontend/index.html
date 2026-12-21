@@ -11,6 +11,68 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 
+  <!-- Internal CSS: interview-room header and the realistic teacher tile.
+       Shared design tokens and all other components live in the external style.css. -->
+  <style>
+    .room-bar {
+      grid-area: bar;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 10px 16px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: var(--r-md);
+    }
+    .rb-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .rb-title strong { font-weight: 600; }
+    .rb-role { color: var(--slate); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rb-role::before { content: ''; display: inline-block; width: 1px; height: 14px; margin-right: 10px; background: var(--line-strong); vertical-align: -2px; }
+    .rb-stats { display: flex; align-items: center; gap: 14px; color: var(--slate); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+    .rb-stats strong { color: var(--ink); }
+    .rb-sep { width: 1px; height: 14px; background: var(--line-strong); }
+    .rec-dot { animation: rec 1.6s ease-in-out infinite; }
+    @keyframes rec { 50% { opacity: 0.35; } }
+
+    /* Realistic teacher: a photo framed like a video-call participant */
+    .teacher-tile { isolation: isolate; }
+    .teacher-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 22%;
+      z-index: -1; transform-origin: 50% 35%;
+      animation: breathe 7s ease-in-out infinite;
+    }
+    .teacher-tile[data-state="speaking"] .teacher-photo { animation: speak-nod 2.4s ease-in-out infinite; }
+    .teacher-tile::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(to bottom, rgba(13,21,38,0.55) 0%, rgba(13,21,38,0) 22%, rgba(13,21,38,0) 55%, rgba(13,21,38,0.78) 100%);
+      box-shadow: inset 0 0 0 0 transparent; transition: box-shadow 0.25s;
+    }
+    .teacher-tile[data-state="listening"]::after { box-shadow: inset 0 0 0 3px var(--listen); }
+    .teacher-tile[data-state="speaking"]::after  { box-shadow: inset 0 0 0 3px #ffffff; }
+    .teacher-tile[data-state="thinking"]::after  { box-shadow: inset 0 0 0 3px #e6b35a; }
+
+    .teacher-fallback { position: absolute; inset: 0; display: grid; place-items: center; z-index: -1; }
+    .tile-top {
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .tile-top .status { padding: 6px 11px; border-radius: 999px; background: rgba(13,21,38,0.7); backdrop-filter: blur(6px); color: #fff; }
+    .tile-top .wave { height: 30px; padding: 0 10px; gap: 3px; border-radius: 999px; background: rgba(13,21,38,0.7); backdrop-filter: blur(6px); }
+    .tile-top .wave span { width: 3px; }
+    .teacher-caption {
+      position: absolute; left: 16px; right: 16px; bottom: 52px; z-index: 2; margin: 0;
+      color: #fff; font-size: 1.02rem; line-height: 1.45; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .teacher-tile .name-tag { z-index: 2; }
+
+    @keyframes breathe   { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018) translateY(-0.4%); } }
+    @keyframes speak-nod { 0%, 100% { transform: scale(1.012); } 25% { transform: scale(1.02) translateY(-0.6%) rotate(-0.3deg); } 60% { transform: scale(1.015) translateY(0.3%) rotate(0.25deg); } }
+
+    @media (max-width: 640px) {
+      .room-bar { flex-wrap: wrap; }
+      .rb-role { display: none; }
+      .teacher-caption { font-size: 0.95rem; -webkit-line-clamp: 3; }
+    }
+  </style>
+
   <!-- Google Identity Services (GCP OAuth 2.0, no Firebase) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Client-side resume parsing -->
@@ -130,31 +192,53 @@
 
     <!-- ================= Interview room ================= -->
     <section id="screen-room" class="screen room">
+      <div class="room-bar">
+        <div class="rb-title">
+          <span class="rec-dot" style="width:9px;height:9px;border-radius:50%;background:#C1352B;display:inline-block;" aria-hidden="true"></span>
+          <strong>Mock interview</strong>
+          <span class="rb-role" id="room-role">General interview</span>
+        </div>
+        <div class="rb-stats">
+          <span>Question <strong id="q-count">0</strong></span>
+          <span class="rb-sep" aria-hidden="true"></span>
+          <span class="timer" id="timer">00:00</span>
+        </div>
+      </div>
+
       <div class="stage">
         <div class="tile teacher-tile" id="teacher-panel" data-state="idle">
-          <div class="avatar-wrap">
-            <div class="ring"></div>
-            <div class="ring ring2"></div>
-            <svg viewBox="0 0 120 120" class="avatar" role="img" aria-label="Aria, your AI teacher">
-              <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
-              <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#0E6B58" />
-              <path d="M48 86l12 14 12-14" fill="#F4F6F9" />
-              <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
-              <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
-              <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
-              <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
-              <circle cx="51" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
-              <circle cx="69" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
-              <path d="M58 56h4" stroke="#13203B" stroke-width="2" />
-              <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#13203B" /><circle cx="69" cy="56" r="2.4" fill="#13203B" /></g>
-              <ellipse class="mouth" cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
-            </svg>
+          <img id="teacher-photo" class="teacher-photo" src="assets/teacher.jpg" alt="Aria, your interviewer"
+               onerror="this.remove(); document.getElementById('teacher-fallback').hidden = false;" />
+
+          <div class="teacher-fallback" id="teacher-fallback" hidden>
+            <div class="avatar-wrap">
+              <div class="ring"></div>
+              <div class="ring ring2"></div>
+              <svg viewBox="0 0 120 120" class="avatar" role="img" aria-label="Aria, your AI teacher">
+                <circle cx="60" cy="60" r="58" fill="url(#bg-grad)" />
+                <path d="M22 118c4-22 20-32 38-32s34 10 38 32z" fill="#0E6B58" />
+                <path d="M48 86l12 14 12-14" fill="#F4F6F9" />
+                <rect x="53" y="72" width="14" height="14" rx="5" fill="#e3ad88" />
+                <path d="M33 54c0-22 12-34 27-34s27 12 27 34c0 10-2 18-5 22H38c-3-4-5-12-5-22z" fill="#2f241f" />
+                <ellipse cx="60" cy="56" rx="21" ry="24" fill="#f0c2a0" />
+                <path d="M38 50c4-14 12-20 22-20 9 0 17 5 22 18-10-2-20-7-25-13-3 7-10 12-19 15z" fill="#2f241f" />
+                <circle cx="51" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
+                <circle cx="69" cy="56" r="7" fill="none" stroke="#13203B" stroke-width="2" />
+                <path d="M58 56h4" stroke="#13203B" stroke-width="2" />
+                <g class="eyes"><circle cx="51" cy="56" r="2.4" fill="#13203B" /><circle cx="69" cy="56" r="2.4" fill="#13203B" /></g>
+                <ellipse class="mouth" cx="60" cy="70" rx="5" ry="2" fill="#a94a52" />
+              </svg>
+            </div>
           </div>
-          <div class="wave" id="wave" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span><span></span>
+
+          <div class="tile-top">
+            <p class="status" aria-live="polite"><span class="dot"></span><span id="teacher-status">Getting ready…</span></p>
+            <div class="wave" id="wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
           </div>
-          <p class="status" aria-live="polite"><span class="dot"></span><span id="teacher-status">Getting ready…</span></p>
+          <p class="teacher-caption" id="teacher-caption"></p>
           <div class="name-tag">Aria, AI teacher</div>
         </div>
 
@@ -186,7 +270,7 @@
       <aside class="transcript-panel">
         <div class="transcript-head">
           <h3>Transcript</h3>
-          <span class="timer" id="timer">00:00</span>
+          <span class="muted small" style="font-variant-numeric:tabular-nums;">Saved when you end</span>
         </div>
         <div id="transcript" class="transcript" aria-live="polite"></div>
         <form id="chat-form" class="chat-form" autocomplete="off">
