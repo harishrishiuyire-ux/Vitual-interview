@@ -10,7 +10,7 @@ const CONFIG = {
   // 2) Your backend URL. Local dev uses localhost:3000 automatically; replace the Render URL after deploying.
   API_BASE_URL: ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'http://localhost:3000'
-    : 'https://YOUR-RENDER-SERVICE.onrender.com',
+    : 'https://vitual-interview-api.onrender.com',
 };
 /* ======================================================================== */
 
