@@ -53,6 +53,9 @@ const state = {
 function showScreen(name) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
   $('topbar').hidden = name === 'login';
+  // Keep the help chat out of the interview room so it can't distract or catch the mic.
+  $('help').hidden = name === 'room';
+  if (name === 'room') toggleHelp(false);
 }
 
 let toastTimer;
@@ -862,6 +865,87 @@ function wire() {
   window.addEventListener('beforeunload', () => { stopSpeaking(); cleanupMedia(); });
 }
 
+
+/* ============================ Help chatbot ============================ */
+const help = { messages: [], busy: false, greeted: false };
+
+const HELP_FALLBACK = [
+  [/start|begin|how (do|to) use|steps/i, 'Sign in with Google, upload your resume (PDF, DOCX or TXT), optionally type the role you want, then click Start interview and allow camera and microphone.'],
+  [/hear|mic|microphone|voice|speak/i, 'Use Chrome or Edge, allow the microphone in the address bar, check you are not muted, and pause for about 2 seconds after each answer. You can always type instead.'],
+  [/mark|score|grade|result/i, 'After you click End interview, Aria gives an overall mark out of 100 with a grade, five category marks out of 10, and tips. Your marks appear on the dashboard.'],
+  [/safe|privacy|data|store|resume/i, 'Your resume is read in your browser and sent only to run the interview and marking. Nothing is stored on the server, and your video is never uploaded.'],
+  [/slow|server|loading|wake|retry/i, 'The free server sleeps when idle and takes 30 to 60 seconds to wake up. Wait a moment and press Retry.'],
+];
+
+function helpAdd(role, text) {
+  const el = document.createElement('div');
+  el.className = `hm ${role === 'user' ? 'hm-user' : 'hm-bot'}`;
+  el.textContent = text;
+  $('help-messages').append(el);
+  $('help-messages').scrollTop = $('help-messages').scrollHeight;
+  return el;
+}
+
+function toggleHelp(open) {
+  const panel = $('help-panel');
+  const show = open ?? panel.hidden;
+  panel.hidden = !show;
+  $('help-toggle').setAttribute('aria-expanded', String(show));
+  if (show) {
+    if (!help.greeted) {
+      help.greeted = true;
+      helpAdd('bot', `Hi${state.user?.given_name ? ' ' + state.user.given_name : ''}! I can help you use Virtual AI Teacher: starting an interview, microphone problems, marks and more. What would you like to know?`);
+    }
+    setTimeout(() => $('help-input').focus(), 50);
+  }
+}
+
+async function askHelp(question) {
+  const q = question.trim();
+  if (!q || help.busy) return;
+  help.busy = true;
+  $('help-chips').hidden = true;
+  helpAdd('user', q);
+  help.messages.push({ role: 'user', content: q });
+  const typing = document.createElement('div');
+  typing.className = 'hm hm-bot hm-typing';
+  typing.innerHTML = '<i></i><i></i><i></i>';
+  $('help-messages').append(typing);
+  $('help-messages').scrollTop = $('help-messages').scrollHeight;
+  let reply;
+  try {
+    const res = await fetch(`${CONFIG.API_BASE_URL}/api/help`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: help.messages }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.reply) throw new Error(data.error || 'busy');
+    reply = data.reply;
+  } catch {
+    const hit = HELP_FALLBACK.find(([re]) => re.test(q));
+    reply = hit ? hit[1] : 'I could not reach the help service just now (the server may be waking up). Try again in a minute.';
+  }
+  typing.remove();
+  help.messages.push({ role: 'assistant', content: reply });
+  helpAdd('bot', reply);
+  help.busy = false;
+}
+
+function wireHelp() {
+  $('help-toggle').onclick = () => toggleHelp();
+  $('help-close').onclick = () => { toggleHelp(false); $('help-toggle').focus(); };
+  document.querySelectorAll('.help-chip').forEach((chip) => { chip.onclick = () => { toggleHelp(true); askHelp(chip.textContent); }; });
+  $('help-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('help-input').value;
+    $('help-input').value = '';
+    askHelp(v);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('help-panel').hidden) toggleHelp(false); });
+}
+
 wire();
+wireHelp();
 restoreSession();
 initGoogle();

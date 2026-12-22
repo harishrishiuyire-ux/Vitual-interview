@@ -517,6 +517,39 @@
     </div>
   </div>
 
+  <!-- ================= Help chatbot ================= -->
+  <div class="help" id="help">
+    <section id="help-panel" class="help-panel" hidden aria-label="Help assistant">
+      <header class="help-head">
+        <img src="assets/logo.png" alt="" class="help-logo" />
+        <div class="help-title">
+          <strong>Help assistant</strong>
+          <span>Ask how to use this website</span>
+        </div>
+        <button id="help-close" class="help-close" aria-label="Close help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div id="help-messages" class="help-messages" aria-live="polite"></div>
+      <div id="help-chips" class="help-chips">
+        <button type="button" class="help-chip">How do I start an interview?</button>
+        <button type="button" class="help-chip">Aria can't hear me</button>
+        <button type="button" class="help-chip">How are marks given?</button>
+        <button type="button" class="help-chip">Is my resume safe?</button>
+      </div>
+      <form id="help-form" class="help-form" autocomplete="off">
+        <input id="help-input" class="text-input" type="text" maxlength="500" placeholder="Type your question" aria-label="Type your question" />
+        <button type="submit" class="btn-primary" aria-label="Send question">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </section>
+    <button id="help-toggle" class="help-toggle" aria-expanded="false" aria-controls="help-panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.3M12 14.6v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Help</span>
+    </button>
+  </div>
+
   <div id="toast" class="toast" hidden></div>
   <div id="chart-tip" class="chart-tip" role="tooltip" hidden></div>
 

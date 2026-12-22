@@ -278,6 +278,95 @@ function reportToText(r) {
 app.get('/', (_req, res) => res.type('text').send('Virtual AI Teacher API is running. Health check: /health'));
 app.get('/health', (_req, res) => res.json({ ok: true, provider }));
 
+/* ---------------- Help chatbot: answers questions about using the website ---------------- */
+const helpLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'You have asked a lot of questions in a short time. Please wait a few minutes.' },
+});
+
+const HELP_GUIDE = `
+WEBSITE: Virtual AI Teacher (mock interview practice). Live at https://vitual-interview.vercel.app
+WHAT IT DOES: The user uploads their resume, then Aria, an AI interviewer, holds a spoken mock interview with questions based on that resume. She reacts to every answer with a short tip and asks a follow-up. At the end the user gets marks.
+
+HOW TO USE, STEP BY STEP:
+1. Click "Continue with Google" on the sign-in page.
+2. On the dashboard, upload a resume: PDF, DOCX or TXT, up to 5 MB. It is read inside the browser.
+3. Optionally type the target role (for example Frontend Developer). Questions lean toward that role.
+4. Click "Start interview" and allow camera and microphone when the browser asks.
+5. Aria greets you and asks you to introduce yourself. Answer out loud. When you pause for about 2 seconds, the answer is sent automatically. You can also type in the box and press Send.
+6. Click "End interview" to get your marks.
+
+IN THE INTERVIEW ROOM:
+- Mute button: stops Aria listening (type answers instead). Camera off button: hides your video.
+- Aria's tile glows gold while she listens, white while she speaks. Her question also appears as subtitles.
+- Typing an answer while she is speaking stops her and sends your answer.
+- The bar at the top shows the role, the question number and the time.
+- The transcript on the right shows the whole conversation.
+
+MARKS:
+- Overall mark out of 100 with a grade: A+ (90+), A (80-89), B+ (70-79), B (60-69), C (50-59), D (below 50).
+- Five category marks out of 10: Communication, Technical knowledge, Problem solving, Answer structure, Confidence, each with a comment.
+- Lists of strengths, areas to improve, and questions to practise next.
+- "Download report" saves marks and transcript as a text file.
+- Ending before answering anything gives no marks.
+
+DASHBOARD: interviews taken, average mark, best mark, last mark (with change from last time), a bar chart of the last 10 marks (hover or click a bar), and a list of past interviews (click one to reopen its report).
+Marks history is saved in the user's browser on that device only. Clearing browser data or using another device or browser shows an empty history.
+
+REQUIREMENTS AND TIPS:
+- Voice answers need Google Chrome or Microsoft Edge (desktop or Android). In Firefox or Safari, Aria still speaks but you type your answers.
+- Wear headphones so Aria does not hear her own voice.
+- Use a quiet room, speak clearly, and pause 2 seconds to finish an answer.
+- The site is free to use.
+
+TROUBLESHOOTING:
+- "Access blocked" or sign-in error: the app owner must publish the Google sign-in app or add the user as a test user. Ask the person who shared the link.
+- First load or first reply slow, or "Cannot reach the server": the free server sleeps when idle and takes 30 to 60 seconds to wake. Wait and press Retry.
+- "Aria could not reply" with Retry: the AI service was busy or hit a usage limit. Wait a few seconds and press Retry.
+- Camera or mic not working: click the camera/lock icon in the address bar, allow camera and microphone for the site, reload. Close other apps using the camera (Zoom, Meet).
+- Aria does not hear you: check you are in Chrome or Edge, not muted, mic allowed, and the right mic is selected in the browser settings.
+- "Very little text was found" on upload: the PDF is a scanned image. Upload a DOCX or TXT version, or a text-based PDF.
+- "Sign in again to continue": Google sign-in lasts about 1 hour. Sign in in the popup and the interview continues.
+- Old version showing: press Ctrl+Shift+R to reload.
+
+PRIVACY:
+- The resume text and the interview conversation are sent to the app's server and to Google's Gemini AI to run the interview and the marking. Nothing is stored on the server.
+- Camera video stays in the browser; it is never uploaded or recorded.
+- Marks history is stored only in the user's own browser.
+`;
+
+function helpSystemPrompt() {
+  return `You are the help assistant for the Virtual AI Teacher website. Answer questions about using this website, using ONLY the guide below.
+Rules:
+- Be brief and friendly: 1 to 4 short sentences, or a short numbered list for steps. Plain text only, no markdown symbols such as ** or #.
+- If the guide does not cover the question, say you are not sure and suggest asking the person who shared the website.
+- For general interview advice (for example how to answer "tell me about yourself"), give one or two practical tips, then suggest practising it with Aria.
+- If asked about anything unrelated to the website or interview practice, politely say you can only help with using the website.
+- Never invent features, prices or contact details.
+
+<guide>${HELP_GUIDE}</guide>`;
+}
+
+app.post('/api/help', helpLimiter, async (req, res) => {
+  const { messages } = req.body || {};
+  const convo = normalizeHistory(Array.isArray(messages) ? messages.slice(-12) : []).map((m) => ({ ...m, content: m.content.slice(0, 1000) }));
+  if (!convo.length || convo[convo.length - 1].role !== 'user') {
+    return res.status(400).json({ error: 'Ask a question first.' });
+  }
+  if (convo[0].role !== 'user') convo.shift();
+  try {
+    const reply = await callAI(helpSystemPrompt(), convo, 300);
+    if (!reply) throw new Error('Empty reply');
+    return res.json({ reply });
+  } catch (err) {
+    console.error('[help]', err.message);
+    return res.status(502).json({ error: 'The help assistant is busy right now. Try again in a moment.' });
+  }
+});
+
 app.post('/api/interview', limiter, requireGoogleUser, async (req, res) => {
   const { resume, history, targetRole, mode = 'chat' } = req.body || {};
 
