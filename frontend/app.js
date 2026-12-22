@@ -894,7 +894,7 @@ function toggleHelp(open) {
   if (show) {
     if (!help.greeted) {
       help.greeted = true;
-      helpAdd('bot', `Hi${state.user?.given_name ? ' ' + state.user.given_name : ''}! I can help you use Virtual AI Teacher: starting an interview, microphone problems, marks and more. What would you like to know?`);
+      helpAdd('bot', `Hi${state.user?.given_name ? ' ' + state.user.given_name : ''}! I'm Mia. I can help you use Virtual AI Teacher: starting an interview, microphone problems, marks and more. What would you like to know?`);
     }
     setTimeout(() => $('help-input').focus(), 50);
   }
