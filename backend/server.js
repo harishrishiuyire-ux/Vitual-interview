@@ -80,12 +80,12 @@ async function requireGoogleUser(req, res, next) {
 }
 
 /* ---------------- Prompts ---------------- */
-function systemPrompt({ resume, targetRole, firstName, mode }) {
+function systemPrompt({ resume, targetRole, firstName, mode, teacherName = 'Aria' }) {
   const roleLine = targetRole
     ? `The candidate is preparing for this role: "${targetRole}". Weight your questions toward it.`
     : 'Infer the most likely target role from the resume.';
 
-  const shared = `You are Aria, a warm, sharp and encouraging virtual teacher who runs realistic mock job interviews.
+  const shared = `You are ${teacherName}, a warm, sharp and encouraging virtual teacher who runs realistic mock job interviews.
 The candidate's first name is ${firstName || 'there'}.
 ${roleLine}
 
@@ -135,6 +135,11 @@ The candidate's answers come from speech recognition and may contain transcripti
 }
 
 /* ---------------- Conversation helpers ---------------- */
+function cleanName(v) {
+  const n = String(v || '').replace(/[^\p{L}\p{M} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  return n || 'Aria';
+}
+
 function normalizeHistory(history) {
   const out = [];
   if (!Array.isArray(history)) return out;
@@ -299,6 +304,12 @@ HOW TO USE, STEP BY STEP:
 5. Aria greets you and asks you to introduce yourself. Answer out loud. When you pause for about 2 seconds, the answer is sent automatically. You can also type in the box and press Send.
 6. Click "End interview" to get your marks.
 
+CHOOSING A TEACHER (dashboard step 2, "Change teacher" button opens the Teacher Studio):
+- Ready-made: six teachers. Aria (warm HR interviewer), Rohan (senior engineering manager), Meera (experienced professor), Kabir (laid-back startup founder, wears cooling glasses), Sophia (friendly product lead), Arjun (calm data science lead).
+- Create your own: choose skin tone, face shape, hair style (long, bob, bun, ponytail, short, curly, buzz cut), hair colour, beard or moustache, glasses (round, square, cooling glasses), outfit (blazer, suit and tie, shirt, kurta, sweater, hoodie), outfit colour, lip colour, earrings, bindi and background (office, library, plain, studio). "Surprise me" makes a random teacher.
+- Upload a photo: JPG, PNG or WebP up to 8 MB. It stays in the browser and is not uploaded. A photo cannot move its lips, but it moves gently and glows while talking.
+- You can rename the teacher and pick a female or male voice ("Hear voice" plays a sample). Click "Use this teacher" to save. The choice is saved in that browser.
+
 IN THE INTERVIEW ROOM:
 - Mute button: stops Aria listening (type answers instead). Camera off button: hides your video.
 - Aria's tile glows gold while she listens, white while she speaks. Her question also appears as subtitles.
@@ -368,7 +379,7 @@ app.post('/api/help', helpLimiter, async (req, res) => {
 });
 
 app.post('/api/interview', limiter, requireGoogleUser, async (req, res) => {
-  const { resume, history, targetRole, mode = 'chat' } = req.body || {};
+  const { resume, history, targetRole, teacherName, mode = 'chat' } = req.body || {};
 
   if (typeof resume !== 'string' || resume.trim().length < 50) {
     return res.status(400).json({ error: 'Resume text is missing or too short.' });
@@ -381,6 +392,7 @@ app.post('/api/interview', limiter, requireGoogleUser, async (req, res) => {
     targetRole: typeof targetRole === 'string' ? targetRole.slice(0, 120) : '',
     firstName,
     mode: safeMode,
+    teacherName: cleanName(teacherName),
   });
   const messages = buildMessages(history, safeMode);
 

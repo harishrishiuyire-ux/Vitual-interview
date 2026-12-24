@@ -89,6 +89,7 @@
   <!-- Client-side resume parsing -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="teacher.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -287,6 +288,21 @@
               <li class="step">
                 <div class="step-head">
                   <span class="step-num">2</span>
+                  <h3>Choose your teacher</h3>
+                </div>
+                <div class="teacher-card">
+                  <span class="tc-thumb" id="tc-thumb"></span>
+                  <div class="tc-info">
+                    <strong id="tc-name">Aria</strong>
+                    <span class="muted small" id="tc-blurb">Warm HR interviewer</span>
+                  </div>
+                  <button type="button" id="change-teacher-btn" class="btn-quiet">Change teacher</button>
+                </div>
+              </li>
+
+              <li class="step">
+                <div class="step-head">
+                  <span class="step-num">3</span>
                   <h3>Name the role you're preparing for <span class="muted optional">optional</span></h3>
                 </div>
                 <input id="role-input" class="text-input" type="text" maxlength="120" placeholder="For example: Frontend Developer, Data Analyst" />
@@ -503,6 +519,77 @@
       <div class="modal-actions">
         <button id="download-btn" class="btn-quiet">Download report</button>
         <button id="back-btn" class="btn-primary">Back to dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Teacher Studio ================= -->
+  <div id="studio-modal" class="modal" hidden>
+    <div class="modal-card studio-card" role="dialog" aria-labelledby="studio-title">
+      <div class="studio-head">
+        <h3 id="studio-title">Choose your teacher</h3>
+        <button type="button" id="studio-close" class="help-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="studio-body">
+        <div class="studio-preview">
+          <div id="studio-stage" class="tile teacher-tile studio-stage" data-state="speaking">
+            <div class="name-tag" id="studio-stage-name">Aria, AI teacher</div>
+          </div>
+          <label class="field">
+            <span>Teacher's name</span>
+            <input id="studio-name" class="text-input" type="text" maxlength="24" />
+          </label>
+          <div class="voice-row">
+            <label class="field">
+              <span>Voice</span>
+              <select id="studio-voice" class="text-input">
+                <option value="female">Female voice</option>
+                <option value="male">Male voice</option>
+              </select>
+            </label>
+            <button type="button" id="studio-hear" class="btn-quiet">Hear voice</button>
+          </div>
+        </div>
+
+        <div class="studio-panel">
+          <div class="studio-tabs" role="tablist">
+            <button type="button" class="studio-tab" role="tab" data-tab="presets" aria-selected="true">Ready-made</button>
+            <button type="button" class="studio-tab" role="tab" data-tab="custom" aria-selected="false">Create your own</button>
+            <button type="button" class="studio-tab" role="tab" data-tab="photo" aria-selected="false">Upload a photo</button>
+          </div>
+
+          <div class="studio-pane" data-pane="presets">
+            <div id="studio-presets" class="preset-grid"></div>
+          </div>
+
+          <div class="studio-pane" data-pane="custom" hidden>
+            <div class="builder-top">
+              <p class="muted small">Pick anything below. The preview updates as you go.</p>
+              <button type="button" id="studio-random" class="btn-quiet">Surprise me</button>
+            </div>
+            <div id="studio-builder" class="builder"></div>
+          </div>
+
+          <div class="studio-pane" data-pane="photo" hidden>
+            <label id="studio-photo-drop" class="dropzone" for="studio-photo-input">
+              <input type="file" id="studio-photo-input" accept="image/jpeg,image/png,image/webp" hidden />
+              <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <span><strong>Choose a photo</strong> or drop it here</span>
+              <span class="muted small">JPG, PNG or WebP, up to 8 MB. A head-and-shoulders portrait works best.</span>
+            </label>
+            <p class="error-text" id="studio-photo-error" hidden></p>
+            <p class="muted small photo-note">The photo stays in your browser and is never uploaded to our server. Use a photo you have the right to use. A photo can't move its lips, so it gently moves and glows while the teacher talks.</p>
+            <button type="button" id="studio-photo-clear" class="btn-quiet" hidden>Remove photo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="studio-cancel" class="btn-quiet">Cancel</button>
+        <button type="button" id="studio-save" class="btn-primary">Use this teacher</button>
       </div>
     </div>
   </div>

@@ -47,7 +47,10 @@ const state = {
   speechToken: null,
   pendingRetry: null,
   questionCount: 0,
+  teacher: null,
 };
+
+const teacherName = () => state.teacher?.name || 'Aria';
 
 /* ============================== UI helpers ============================== */
 function showScreen(name) {
@@ -86,7 +89,7 @@ function addMsg(role, text, action) {
   el.className = `msg msg-${role}`;
   const who = document.createElement('div');
   who.className = 'who';
-  who.textContent = role === 'teacher' ? 'Aria' : role === 'you' ? state.user?.given_name || 'You' : 'Note';
+  who.textContent = role === 'teacher' ? teacherName() : role === 'you' ? state.user?.given_name || 'You' : 'Note';
   const body = document.createElement('div');
   body.className = 'body';
   body.textContent = text;
@@ -166,6 +169,8 @@ function signIn(token) {
   $('user-tag').textContent = state.user.given_name || 'You';
   if (state.user.picture) $('user-avatar').src = state.user.picture;
   $('user-avatar').hidden = !state.user.picture;
+  state.teacher = loadTeacher(state.user.sub);
+  renderTeacherCard();
   showScreen('dashboard');
   renderDashboard();
 }
@@ -320,14 +325,20 @@ if (window.speechSynthesis) {
   loadVoices();
   speechSynthesis.onvoiceschanged = loadVoices;
 }
-function pickVoice() {
-  const preferred = ['Microsoft Aria Online', 'Microsoft Jenny Online', 'Google UK English Female', 'Google US English', 'Samantha', 'Karen', 'Moira'];
-  for (const name of preferred) {
+const VOICE_NAMES = {
+  female: ['Microsoft Aria Online', 'Microsoft Jenny Online', 'Microsoft Neerja Online', 'Microsoft Heera', 'Google UK English Female', 'Google US English', 'Samantha', 'Veena', 'Karen', 'Moira', 'Microsoft Zira'],
+  male: ['Microsoft Guy Online', 'Microsoft Prabhat Online', 'Microsoft Ravi', 'Microsoft Davis Online', 'Google UK English Male', 'Microsoft David', 'Microsoft Mark', 'Rishi', 'Daniel', 'Alex', 'Fred'],
+};
+function pickVoiceFor(gender = 'female') {
+  if (!voices.length) loadVoices();
+  for (const name of VOICE_NAMES[gender] || VOICE_NAMES.female) {
     const v = voices.find((x) => x.name.startsWith(name));
     if (v) return v;
   }
-  return voices.find((v) => v.lang?.startsWith('en')) || null;
+  const hint = gender === 'male' ? /male|guy|david|mark|ravi|prabhat|daniel|alex/i : /female|zira|aria|jenny|samantha|heera|neerja|karen/i;
+  return voices.find((v) => v.lang?.startsWith('en') && hint.test(v.name)) || voices.find((v) => v.lang?.startsWith('en')) || null;
 }
+function pickVoice() { return pickVoiceFor(state.teacher?.voice); }
 
 function speak(text) {
   return new Promise((resolve) => {
@@ -352,7 +363,7 @@ function speak(text) {
       if (v) u.voice = v;
       u.lang = v?.lang || SPEECH_LANG;
       u.rate = 1;
-      u.pitch = 1.05;
+      u.pitch = state.teacher?.voice === 'male' ? 0.95 : 1.05;
       u.onend = next;
       u.onerror = next;
       speechSynthesis.speak(u);
@@ -461,6 +472,7 @@ async function askAI(userText, { echo = true } = {}) {
     ({ reply } = await apiPost('/api/interview', {
       resume: state.resumeText,
       targetRole: state.targetRole,
+      teacherName: teacherName(),
       history: state.history,
       mode: 'chat',
     }));
@@ -507,6 +519,10 @@ async function startInterview() {
   $('q-count').textContent = '0';
   $('teacher-caption').textContent = '';
   $('room-role').textContent = state.targetRole || 'General interview';
+  const tile = $('teacher-panel');
+  tile.querySelectorAll('.teacher-art, .teacher-photo').forEach((el) => el.remove());
+  tile.insertAdjacentHTML('afterbegin', renderTeacher(state.teacher));
+  tile.querySelector('.name-tag').textContent = `${teacherName()}, AI teacher`;
   updateControls();
   showScreen('room');
   setTeacherState('idle');
@@ -564,6 +580,7 @@ async function fetchFeedback() {
     const data = await apiPost('/api/interview', {
       resume: state.resumeText,
       targetRole: state.targetRole,
+      teacherName: teacherName(),
       history: state.history,
       mode: 'feedback',
     });
@@ -576,6 +593,7 @@ async function fetchFeedback() {
         resumeName: state.resumeName,
         durationSec: Math.round(((state.endedAt || Date.now()) - state.startedAt) / 1000),
         questions: state.history.filter((m) => m.role === 'user').length,
+        teacherName: teacherName(),
         report: data.report,
         transcript: state.history.slice(),
       };
@@ -725,7 +743,8 @@ function downloadTranscript() {
   const e = state.viewing;
   const name = state.user?.given_name || 'You';
   const transcript = e ? e.transcript : state.history;
-  const lines = transcript.map((m) => `${m.role === 'assistant' ? 'Aria' : name}: ${m.content}`);
+  const tName = e?.teacherName || teacherName();
+  const lines = transcript.map((m) => `${m.role === 'assistant' ? tName : name}: ${m.content}`);
   let marks = $('feedback-text').textContent;
   if (e) {
     const r = e.report;
@@ -947,5 +966,6 @@ function wireHelp() {
 
 wire();
 wireHelp();
+wireStudio();
 restoreSession();
 initGoogle();
